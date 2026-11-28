@@ -1,46 +1,88 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Himnario Iglesia de Cristo</title>
-  <meta name="description" content="Cantos y alabanzas de la Iglesia de Cristo, con letra y audio.">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="iconos/icono-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Himnario">
-  <link rel="stylesheet" href="app.css">
-</head>
-<body>
-  <header class="barra">
-    <button class="icono-btn" id="atras" aria-label="Volver" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <div class="marca" id="marca">
-      <img src="iconos/icono.svg" alt="" width="28" height="28">
-      <div>
-        <div class="marca-titulo">Himnario</div>
-        <div class="marca-sub" id="congregacion">Iglesia de Cristo</div>
-      </div>
-    </div>
-    <div class="acciones">
-      <button class="icono-btn" id="letra-menos" aria-label="Letra más pequeña" hidden>A−</button>
-      <button class="icono-btn" id="letra-mas" aria-label="Letra más grande" hidden>A+</button>
-      <button class="icono-btn" id="tema" aria-label="Cambiar a modo oscuro">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:;
+               media-src 'self' blob:; base-uri 'none';
+               form-action 'none'"
+    />
+    <title>Himnario Iglesia de Cristo</title>
+    <meta
+      name="description"
+      content="Cantos de la Iglesia de Cristo, con letra y audio."
+    />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#16140f"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="iconos/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="iconos/icono-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Himnario" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="barra">
+      <button class="icono-btn" id="atras" aria-label="Volver" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
       </button>
-    </div>
-  </header>
+      <div class="marca" id="marca">
+        <img src="iconos/icono.svg" alt="" width="28" height="28" />
+        <div>
+          <div class="marca-titulo">Himnario</div>
+          <div class="marca-sub" id="congregacion">
+            Iglesia de Cristo
+          </div>
+        </div>
+      </div>
+      <div class="acciones">
+        <button
+          class="icono-btn"
+          id="letra-menos"
+          aria-label="Letra más pequeña"
+          hidden
+        >
+          A−
+        </button>
+        <button
+          class="icono-btn"
+          id="letra-mas"
+          aria-label="Letra más grande"
+          hidden
+        >
+          A+
+        </button>
+        <button
+          class="icono-btn"
+          id="tema"
+          aria-label="Cambiar a modo oscuro"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
 
-  <main id="vista" tabindex="-1"></main>
+    <main id="vista" tabindex="-1"></main>
 
-  <div class="aviso" id="aviso" role="status" hidden></div>
+    <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>
