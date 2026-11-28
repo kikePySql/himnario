@@ -1,0 +1,106 @@
+# Himnario Iglesia de Cristo
+
+Aplicación para celular con los cantos y alabanzas que se cantan en la Iglesia de Cristo: **la letra y un audio de
+cómo se canta**, para que cada persona que llega al culto los tenga en su teléfono.
+
+**Abrir la app:** https://kikepysql.github.io/himnario/
+
+Es una **PWA** (aplicación web instalable). No pasa por Play Store ni App Store, no pide cuentas ni datos personales,
+y después de abrirla una vez **funciona sin internet**.
+
+## Cómo instalarla
+
+1. Abrir el enlace o escanear el QR con la cámara del celular.
+2. Instalarla:
+   - **Android (Chrome):** menú ⋮ → «Instalar app» o «Agregar a pantalla principal».
+   - **iPhone (Safari):** botón Compartir → «Agregar a inicio».
+3. Con internet, tocar **«Guardar para escuchar sin internet»** para dejar los audios en el teléfono.
+
+El QR no cambia nunca: guarda solo la dirección, y las actualizaciones llegan solas a cada celular.
+
+## Qué hace
+
+- Buscador por número o por cualquier frase, sin importar las tildes.
+- Filtros por tipo de canto, con un color para cada uno:
+
+  | Tipo | Color |
+  |---|---|
+  | Alabanza | dorado |
+  | Santa Cena | rojo |
+  | Oración | azul |
+  | Esperanza | amarillo |
+
+- Lista de **cantos de hoy** para el culto.
+- Reproductor de audio. Cada audio se guarda en el celular la primera vez que se escucha.
+- Las estrofas van numeradas y el coro en cursiva. Las repeticiones se marcan con «×2», y el coro, una vez mostrado,
+  se puede desplegar de nuevo con un botón.
+- Tamaño de letra ajustable (A− / A+) y modo oscuro.
+
+## Cómo está hecha
+
+Es HTML, CSS y JavaScript puro, sin librerías ni servicios externos. Está alojada gratis en GitHub Pages.
+
+```
+index.html            la página
+app.css               la apariencia (piel blanca con acentos por tipo de canto)
+app.js                buscador, lista, pantalla de cada canto y reproductor
+sw.js                 service worker: guarda la app y las letras para usarla sin internet
+manifest.webmanifest  nombre, ícono y colores para instalarla
+datos/himnos.json     el catálogo de cantos (compartido por todas las congregaciones)
+datos/congregacion.json  lo propio de la congregación: su nombre y los cantos de hoy
+audios/               un audio .m4a por canto
+iconos/               ícono de la app
+```
+
+### Formato de un canto (`datos/himnos.json`)
+
+```json
+{
+  "id": "en-la-cruz",
+  "numero": 126,
+  "titulo": "En la cruz",
+  "categoria": "santa-cena",
+  "partes": {
+    "e1": ["Me hirió el pecado, fui a Jesús, mostréle mi dolor;", "perdido, errante, vi su luz; bendíjome en su amor."],
+    "c":  ["En la cruz, en la cruz, do primero vi la luz, …"]
+  },
+  "orden": ["e1", "c", "e2", "c"],
+  "audio": { "archivo": "audios/en-la-cruz.m4a", "cubre": "Estrofa 1 y coro." }
+}
+```
+
+- **`id`:** un texto fijo, sin tildes ni espacios. Así cada congregación puede numerar los cantos a su manera.
+- **`numero`:** el número del himnario impreso. Para los coros sin número se deja en `null`.
+- **`partes`:** cada estrofa (`e1`, `e2`…) y el coro (`c`) se escriben **una sola vez**, línea por línea.
+- **`orden`:** cómo se canta. `"c*2"` significa que esa parte se repite dos veces.
+- **`borrador: true`:** muestra el aviso «Letra en revisión» mientras no se haya comprobado la letra.
+
+### Agregar o cambiar un canto
+
+1. Convertir el audio a AAC mono de 64 kbps. El comando recorta los silencios y empareja el volumen:
+   ```
+   ffmpeg -i original.m4a -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11" -ac 1 -c:a aac -b:a 64k -movflags +faststart audios/<id>.m4a
+   ```
+2. Agregar el canto en `datos/himnos.json` y, si va en el culto, su `id` en `datos/congregacion.json` → `hoy`.
+3. **Subir la versión en `sw.js`** (`himnario-app-v1` → `v2`…), para que los celulares sepan que hay algo nuevo.
+4. Hacer commit y push a `main`. GitHub Pages publica en uno o dos minutos.
+
+## Seguridad y privacidad
+
+- No pide ni guarda datos personales. En el celular solo se recuerdan el tamaño de letra y el tema.
+- No carga código de otros sitios. Una política de seguridad de contenido (CSP) solo permite lo que viene de este
+  mismo dominio.
+- Toda la letra se muestra como texto, nunca se interpreta como código.
+- No es un APK: nunca hay que instalar archivos ni activar «fuentes desconocidas». Si a alguien le llega un
+  «himnario» que pida eso, es falso.
+
+## Planes
+
+- Más cantos del himnario, con su audio.
+- Audios por voz (soprano, contralto, tenor y bajo) para aprender cada parte.
+- Una dirección por congregación, compartiendo el mismo catálogo.
+- Aviso de «hay cantos nuevos» al abrir la app.
+
+---
+
+Los audios los grabaron los mismos hermanos de la congregación.
