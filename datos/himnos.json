@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "categorias": {
+    "alabanza":   { "nombre": "Alabanza",   "color": "dorado" },
+    "santa-cena": { "nombre": "Santa Cena", "color": "rojo" },
+    "oracion":    { "nombre": "Oración",    "color": "azul" },
+    "esperanza":  { "nombre": "Esperanza",  "color": "amarillo" }
+  },
+  "himnos": [
+    {
+      "id": "solo-la-sangre",
+      "numero": 129,
+      "titulo": "Solo la sangre",
+      "categoria": "santa-cena",
+      "partes": {
+        "e1": ["¿Qué me puede dar perdón? Sólo de Jesús la sangre,", "¿Y un nuevo corazón? Sólo de Jesús la sangre."],
+        "c":  ["Precioso es el raudal, que limpia todo mal;", "no hay otro manantial, sólo de Jesús la sangre."],
+        "e2": ["Fue el rescate eficaz, sólo de Jesús la sangre;", "trajo santidad y paz, sólo de Jesús la sangre."],
+        "e3": ["Veo para mi salud, sólo de Jesús la sangre;", "tiene de sanar virtud, sólo de Jesús la sangre."],
+        "e4": ["Cantaré junto a sus pies, sólo de Jesús la sangre;", "el Cordero digno es, sólo de Jesús la sangre."]
+      },
+      "orden": ["e1", "c", "e2", "c", "e3", "c", "e4", "c"],
+      "audio": { "archivo": "audios/solo-la-sangre.m4a", "cubre": "Estrofa 1 y coro. Las demás estrofas se cantan con la misma melodía." }
+    },
+    {
+      "id": "en-la-cruz",
+      "numero": 126,
+      "titulo": "En la cruz",
+      "categoria": "santa-cena",
+      "partes": {
+        "e1": ["Me hirió el pecado, fui a Jesús, mostréle mi dolor;", "perdido, errante, vi su luz; bendíjome en su amor."],
+        "c":  ["En la cruz, en la cruz, do primero vi la luz,", "y las manchas de mi alma yo lavé.", "Fue allí por fe do vi a Jesús", "y siempre feliz con él seré."],
+        "e2": ["Sobre una cruz, mi buen Señor, su sangre derramó", "por este pobre pecador a quien así salvó."],
+        "e3": ["Venció la muerte con poder, y al cielo se exaltó;", "confiar en él es mi placer, morir no temo yo."],
+        "e4": ["Aunque él se fue sólo no estoy, mandó al Consolador,", "Divino Espíritu, que hoy me da perfecto amor."]
+      },
+      "orden": ["e1", "c", "e2", "c", "e3", "c", "e4", "c"],
+      "audio": { "archivo": "audios/en-la-cruz.m4a", "cubre": "Estrofa 1 y coro. Las demás estrofas se cantan con la misma melodía." }
+    },
+    {
+      "id": "cuan-bello-es-el-senor",
+      "numero": null,
+      "titulo": "Cuán bello es el Señor",
+      "categoria": "alabanza",
+      "borrador": true,
+      "partes": {
+        "e1": ["¡Cuán bello es el Señor!", "¡Cuán hermoso es el Señor!", "¡Cuán bello es el Señor!", "Hoy le quiero adorar."],
+        "c":  ["La belleza de mi Señor", "nunca se agotará, nunca se agotará;", "la hermosura de mi Señor", "siempre resplandecerá, siempre resplandecerá."]
+      },
+      "orden": ["e1", "c*2"],
+      "audio": { "archivo": "audios/cuan-bello-es-el-senor.m4a", "cubre": "Completo." }
+    },
+    {
+      "id": "padre-dios",
+      "numero": null,
+      "titulo": "Padre Dios",
+      "categoria": "oracion",
+      "borrador": true,
+      "partes": {
+        "e1": ["Padre Dios, sólo por hoy, guíame;", "camino angosto, dame fe;", "cuando yo caiga, dame el poder", "de oír tu voz."],
+        "c":  ["Que mis pasos te adoren,", "que mi mente te alabe,", "que mi hablar dé honra a tu nombre."]
+      },
+      "orden": ["e1*2", "c*2"],
+      "audio": { "archivo": "audios/padre-dios.m4a", "cubre": "Completo." }
+    },
+    {
+      "id": "no-hay-dios-tan-grande",
+      "numero": null,
+      "titulo": "No hay Dios tan grande como tú",
+      "categoria": "alabanza",
+      "borrador": true,
+      "partes": {
+        "e1": ["No hay Dios tan grande como tú, no lo hay, no lo hay;", "no hay Dios tan grande como tú, no lo hay, no lo hay.", "No hay Dios que pueda hacer las obras", "como las que haces tú;", "no hay Dios que pueda hacer las obras", "como las que haces tú."],
+        "e2": ["No es con espada ni con ejército,", "mas con tu Santo Espíritu;", "no es con espada ni con ejército,", "mas con tu Santo Espíritu."],
+        "e3": ["Y muchas almas se salvarán,", "y muchas almas se salvarán,", "y muchas almas se salvarán,", "¿con qué? Con tu Santo Espíritu."]
+      },
+      "orden": ["e1", "e2", "e3"],
+      "audio": { "archivo": "audios/no-hay-dios-tan-grande.m4a", "cubre": "Completo." }
+    }
+  ]
+}
