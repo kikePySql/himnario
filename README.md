@@ -33,6 +33,8 @@ El QR no cambia nunca: guarda solo la dirección, y las actualizaciones llegan s
 - **362 cantos**: los 358 del himnario de diapositivas de la Iglesia de Cristo de Itagüí, más coros sin número.
 - Lista de **cantos de hoy** para el culto.
 - Pestaña **Coral**, aparte del himnario: grabaciones de la coral y, cuando las hay, cada voz por separado (tenor, bajo…) para ensayar la parte propia.
+- Pestaña **Escuchar**: reproduce en secuencia todos los audios, los favoritos o los de la coral, con anterior/siguiente, **aleatorio** y **repetir** (nada, toda la lista o un canto). Muestra la lista de reproducción; se puede saltar a un canto, quitarlo o agregar otro «a continuación» desde su página. Sigue sonando al cambiar de vista (barra fija abajo) y responde a los botones de la pantalla bloqueada.
+- **Favoritos** con un corazón; se guardan solo en el celular y tienen su propio filtro.
 - Cada canto dice si tiene **audio** o es **solo letra**, y hay filtros para cada caso.
 - Algunos cantos traen dos audios: la coral (armonía completa) y la melodía sola grabada en la iglesia.
 - Reproductor de audio. Cada audio se guarda en el celular la primera vez que se escucha.
@@ -55,6 +57,10 @@ datos/congregacion.json  lo propio de la congregación: su nombre y los cantos d
 audios/               un audio .m4a por canto
 iconos/               ícono de la app
 ```
+
+### La lista de reproducción (`lista.js`)
+
+Es una **lista doblemente enlazada circular**: cada nodo apunta al anterior y al siguiente, así que avanzar, retroceder, insertar «a continuación» o quitar cuesta O(1). «Repetir todo» cierra el círculo (la cola apunta a la cabeza). El aleatorio baraja con Fisher–Yates y vuelve a enlazar, por eso «anterior» regresa al canto que de verdad sonó antes. Los favoritos son un `Set` de ids (consulta O(1)) guardado en `localStorage`.
 
 ### Formato de un canto (`datos/himnos.json`)
 

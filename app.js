@@ -44,6 +44,16 @@ const ICONO = {
   play: "M7 4v16l13-8z",
   pausa: "M6 4h4v16H6zM14 4h4v16h-4z",
   lupa: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.3-4.3",
+  // Corazón, flechas y triángulos dibujados aquí a mano: sin derechos.
+  corazon:
+    "M12 20s-7.5-4.6-9.3-9.2A5 5 0 0 1 12 6.3a5 5 0 0 1 " +
+    "9.3 4.5C19.5 15.4 12 20 12 20z",
+  anterior: "M18 5 8 12l10 7zM6 5v14",
+  siguiente: "M6 5l10 7-10 7zM18 5v14",
+  aleatorio: "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3",
+  repetir: "M4 11V9a3 3 0 0 1 3-3h13l-3-3M20 13v2a3 3 0 0 1-3 3H4l3 3",
+  agregar: "M12 5v14M5 12h14",
+  quitar: "M6 6l12 12M18 6 6 18",
 };
 // Quita tildes y mayúsculas para que «cuan» encuentre «Cuán».
 const normal = (t) =>
@@ -170,9 +180,14 @@ function filaHimno(h) {
 
 // Filtros que no son categorías: por lo que tiene el canto.
 const tieneAudio = (h) => Boolean(h.audio || h.voces);
-const FILTROS_AUDIO = { "@audio": "Con audio", "@letra": "Solo letra" };
+const FILTROS_AUDIO = {
+  "@fav": "♥ Favoritos",
+  "@audio": "Con audio",
+  "@letra": "Solo letra",
+};
 function pasaFiltro(h, f) {
   if (!f) return true;
+  if (f === "@fav") return favoritos.has(h.id);
   if (f === "@audio") return tieneAudio(h);
   if (f === "@letra") return !tieneAudio(h);
   return h.categoria === f;
@@ -330,7 +345,409 @@ function pestanas(activa) {
     { class: "pestanas", role: "tablist", "aria-label": "Secciones" },
     boton("himnario", "Himnario", ""),
     boton("coral", "Coral", "#/coral"),
+    boton("escuchar", "Escuchar", "#/escuchar"),
   );
+}
+
+// ---------- favoritos ----------
+// Un Set de ids: saber si un canto es favorito es O(1). Se guarda en el
+// celular como arreglo (localStorage solo guarda texto).
+const favoritos = new Set(
+  (() => {
+    try {
+      return JSON.parse(leer("himnario-favoritos")) || [];
+    } catch (_) {
+      return [];
+    }
+  })(),
+);
+function alternarFavorito(id) {
+  if (favoritos.has(id)) favoritos.delete(id);
+  else favoritos.add(id);
+  guardar("himnario-favoritos", JSON.stringify([...favoritos]));
+  return favoritos.has(id);
+}
+function botonCorazon(h, alCambiar) {
+  const b = el(
+    "button",
+    { class: "corazon", "aria-label": "Favorito: " + h.titulo },
+    icono(ICONO.corazon),
+  );
+  const pintar = () =>
+    b.setAttribute("aria-pressed", String(favoritos.has(h.id)));
+  pintar();
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const ahora = alternarFavorito(h.id);
+    pintar();
+    avisar(ahora ? "Agregado a favoritos" : "Quitado de favoritos");
+    alCambiar?.();
+  });
+  return b;
+}
+
+// ---------- reproductor de lista (sigue sonando al cambiar de vista) ---
+const audioPrincipal = (h) => h.audio?.archivo || null;
+const conAudio = () => estado.himnos.filter(audioPrincipal);
+const FUENTES = {
+  todos: { nombre: "Todos los audios", lista: conAudio },
+  favoritos: {
+    nombre: "Favoritos",
+    lista: () => conAudio().filter((h) => favoritos.has(h.id)),
+  },
+  coral: {
+    nombre: "Coral",
+    lista: () => conAudio().filter(esCoral),
+  },
+};
+const MODOS_REPETIR = ["no", "todo", "uno"];
+const jugador = {
+  audio: new Audio(),
+  lista: new ListaReproduccion(),
+  fuente: null,
+  aleatorio: leer("himnario-aleatorio") === "1",
+  repetir: MODOS_REPETIR.includes(leer("himnario-repetir"))
+    ? leer("himnario-repetir")
+    : "no",
+  get actual() {
+    return this.lista.actual?.valor || null;
+  },
+};
+jugador.lista.setCircular(jugador.repetir === "todo");
+
+async function sonar(h) {
+  if (!h) return;
+  const viejo = jugador.audio.src;
+  jugador.audio.src = await urlAudio(audioPrincipal(h));
+  if (viejo.startsWith("blob:")) URL.revokeObjectURL(viejo);
+  jugador.audio.play().catch(() => avisar("No se pudo reproducir"));
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: h.titulo,
+      artist: "Himnario Iglesia de Cristo",
+      artwork: [
+        {
+          src: "iconos/icono-512.png",
+          sizes: "512x512",
+          type: "image/png",
+        },
+      ],
+    });
+  }
+  refrescarJugador();
+}
+
+function reproducirFuente(clave, desde = null) {
+  const himnos = FUENTES[clave].lista();
+  if (!himnos.length) {
+    avisar(
+      clave === "favoritos"
+        ? "Marca con el corazón los cantos que tienen audio"
+        : "No hay cantos con audio",
+    );
+    return;
+  }
+  jugador.fuente = clave;
+  let inicio = desde ? himnos.indexOf(desde) : 0;
+  if (jugador.aleatorio && !desde)
+    inicio = Math.floor(Math.random() * himnos.length);
+  jugador.lista.cargar(himnos, Math.max(0, inicio));
+  if (jugador.aleatorio) jugador.lista.barajar();
+  sonar(jugador.actual);
+}
+
+function siguienteCanto() {
+  const h = jugador.lista.siguiente();
+  if (h) sonar(h);
+  else refrescarJugador(); // se acabó la lista
+}
+function cantoAnterior() {
+  // Como en cualquier reproductor: si ya avanzó, vuelve al inicio.
+  if (jugador.audio.currentTime > 3 || !jugador.lista.actual?.ant) {
+    jugador.audio.currentTime = 0;
+    return;
+  }
+  sonar(jugador.lista.anterior());
+}
+function alternarPausa() {
+  if (!jugador.actual) return reproducirFuente("todos");
+  if (jugador.audio.paused) jugador.audio.play().catch(() => {});
+  else jugador.audio.pause();
+}
+function alternarAleatorio() {
+  jugador.aleatorio = !jugador.aleatorio;
+  guardar("himnario-aleatorio", jugador.aleatorio ? "1" : "0");
+  if (jugador.lista.tamano) {
+    if (jugador.aleatorio) jugador.lista.barajar();
+    else jugador.lista.ordenar();
+  }
+  avisar(jugador.aleatorio ? "Aleatorio activado" : "Aleatorio apagado");
+  refrescarJugador();
+}
+function cambiarRepetir() {
+  const i = MODOS_REPETIR.indexOf(jugador.repetir);
+  jugador.repetir = MODOS_REPETIR[(i + 1) % MODOS_REPETIR.length];
+  guardar("himnario-repetir", jugador.repetir);
+  jugador.lista.setCircular(jugador.repetir === "todo");
+  avisar(
+    {
+      no: "Sin repetir",
+      todo: "Repetir toda la lista",
+      uno: "Repetir este canto",
+    }[jugador.repetir],
+  );
+  refrescarJugador();
+}
+function agregarALista(h) {
+  if (!audioPrincipal(h)) return;
+  const yaEsta = jugador.lista.toArray().includes(h);
+  if (yaEsta) jugador.lista.quitar((v) => v === h);
+  const vacia = !jugador.actual;
+  jugador.lista.insertarDespues(h);
+  if (vacia) sonar(jugador.actual);
+  else avisar("Sonará a continuación");
+  refrescarJugador();
+}
+
+jugador.audio.addEventListener("ended", () => {
+  if (jugador.repetir === "uno") {
+    jugador.audio.currentTime = 0;
+    jugador.audio.play().catch(() => {});
+  } else siguienteCanto();
+});
+jugador.audio.addEventListener("play", () => {
+  for (const a of audios) a.pause(); // calla los de la página
+  refrescarJugador();
+});
+jugador.audio.addEventListener("pause", () => refrescarJugador());
+jugador.audio.addEventListener("timeupdate", () => pintarAvance());
+if ("mediaSession" in navigator) {
+  // Botones de la pantalla bloqueada y de los audífonos.
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", () => jugador.audio.play());
+  ms.setActionHandler("pause", () => jugador.audio.pause());
+  ms.setActionHandler("previoustrack", cantoAnterior);
+  ms.setActionHandler("nexttrack", siguienteCanto);
+}
+
+// Botón con icono para los controles.
+function control(nombre, etiqueta, accion, extra = {}) {
+  return el(
+    "button",
+    { class: "ctrl", "aria-label": etiqueta, onclick: accion, ...extra },
+    icono(ICONO[nombre]),
+  );
+}
+
+// Barra fija de abajo: aparece en todas las vistas mientras hay lista.
+const barraJugador = el("div", {
+  class: "mini",
+  role: "region",
+  "aria-label": "Reproductor",
+  hidden: true,
+});
+document.body.append(barraJugador);
+const avanceMini = el("div", { class: "mini-avance" });
+
+function pintarAvance() {
+  const a = jugador.audio;
+  const pct = a.duration ? (100 * a.currentTime) / a.duration : 0;
+  avanceMini.style.width = pct + "%";
+  const grande = document.querySelector("#avance-grande");
+  if (grande && a.duration) {
+    grande.value = pct;
+    document.querySelector("#t-actual").textContent = minSeg(
+      a.currentTime,
+    );
+    document.querySelector("#t-total").textContent = minSeg(a.duration);
+  }
+}
+
+function botonPausa(clase) {
+  const sonando = !jugador.audio.paused;
+  return el(
+    "button",
+    {
+      class: clase,
+      "aria-label": sonando ? "Pausar" : "Reproducir",
+      onclick: alternarPausa,
+    },
+    icono(sonando ? ICONO.pausa : ICONO.play),
+  );
+}
+
+function refrescarJugador() {
+  const h = jugador.actual;
+  // En la pestaña Escuchar ya están los controles grandes.
+  const visible = Boolean(h) && location.hash !== "#/escuchar";
+  barraJugador.hidden = !visible;
+  document.body.classList.toggle("con-mini", visible);
+  if (h) {
+    barraJugador.className = "mini " + colorDe(h);
+    barraJugador.replaceChildren(
+      avanceMini,
+      el(
+        "button",
+        {
+          class: "mini-titulo",
+          onclick: () => (location.hash = "#/escuchar"),
+        },
+        el("span", { text: h.titulo }),
+        el("small", {
+          text: jugador.fuente
+            ? FUENTES[jugador.fuente].nombre
+            : "Lista de reproducción",
+        }),
+      ),
+      control("anterior", "Anterior", cantoAnterior),
+      botonPausa("mini-play"),
+      control("siguiente", "Siguiente", siguienteCanto),
+    );
+  }
+  if (location.hash === "#/escuchar") pintarEscuchar(true);
+}
+
+// ---------- pestaña Escuchar ----------
+function pintarEscuchar(soloRefrescar = false) {
+  const y = window.scrollY;
+  modoHimno(false);
+  const h = jugador.actual;
+  const ahora = h
+    ? el(
+        "section",
+        { class: "ahora " + colorDe(h) },
+        el("div", { class: "ahora-et", text: "Suena ahora" }),
+        el(
+          "div",
+          { class: "ahora-cabeza" },
+          el("button", {
+            class: "ahora-titulo",
+            text: h.titulo,
+            onclick: () => (location.hash = "#/himno/" + h.id),
+          }),
+          botonCorazon(h, () => refrescarJugador()),
+        ),
+        el("input", {
+          id: "avance-grande",
+          type: "range",
+          min: "0",
+          max: "100",
+          step: "0.1",
+          value: "0",
+          "aria-label": "Avance del canto",
+          oninput: (e) => {
+            const a = jugador.audio;
+            if (a.duration)
+              a.currentTime = (e.target.value / 100) * a.duration;
+          },
+        }),
+        el(
+          "div",
+          { class: "tiempos" },
+          el("span", { id: "t-actual", text: "0:00" }),
+          el("span", { id: "t-total", text: "" }),
+        ),
+        el(
+          "div",
+          { class: "controles" },
+          control("aleatorio", "Aleatorio", alternarAleatorio, {
+            "aria-pressed": String(jugador.aleatorio),
+          }),
+          control("anterior", "Anterior", cantoAnterior),
+          botonPausa("play grande"),
+          control("siguiente", "Siguiente", siguienteCanto),
+          el(
+            "button",
+            {
+              class: "ctrl repetir",
+              "aria-label": "Repetir: " + jugador.repetir,
+              "aria-pressed": String(jugador.repetir !== "no"),
+              onclick: cambiarRepetir,
+            },
+            icono(ICONO.repetir),
+            jugador.repetir === "uno"
+              ? el("span", { class: "uno", text: "1" })
+              : null,
+          ),
+        ),
+      )
+    : el("p", {
+        class: "vacio",
+        text: "Elige qué escuchar: los cantos suenan uno tras otro.",
+      });
+
+  const fuentes = el(
+    "div",
+    { class: "fuentes" },
+    Object.entries(FUENTES).map(([k, f]) =>
+      el(
+        "button",
+        {
+          class: "fuente" + (jugador.fuente === k ? " activa" : ""),
+          onclick: () => reproducirFuente(k),
+        },
+        k === "favoritos" ? icono(ICONO.corazon) : icono(ICONO.play),
+        el("span", { text: f.nombre }),
+        el("small", { text: String(f.lista().length) }),
+      ),
+    ),
+  );
+
+  const enCola = jugador.lista.toArray();
+  const cola = el(
+    "ol",
+    { class: "cola" },
+    enCola.map((c, i) =>
+      el(
+        "li",
+        {
+          class:
+            colorDe(c) + (c === h ? " sonando" : ""),
+        },
+        el(
+          "button",
+          {
+            class: "cola-titulo",
+            onclick: () => sonar(jugador.lista.irA((v) => v === c)),
+          },
+          el("span", { class: "cola-num", text: String(i + 1) }),
+          el("span", { text: c.titulo }),
+        ),
+        botonCorazon(c),
+        control("quitar", "Quitar de la lista", () => {
+          const eraActual = c === h;
+          jugador.lista.quitar((v) => v === c);
+          if (eraActual) {
+            if (jugador.actual) sonar(jugador.actual);
+            else jugador.audio.pause();
+          }
+          refrescarJugador();
+        }),
+      ),
+    ),
+  );
+
+  vista.replaceChildren(
+    pestanas("escuchar"),
+    ahora,
+    el("div", { class: "seccion" }, el("span", { text: "Escuchar" })),
+    fuentes,
+    enCola.length
+      ? el(
+          "div",
+          { class: "seccion" },
+          el("span", {
+            text:
+              "Lista de reproducción · " +
+              enCola.length +
+              (jugador.aleatorio ? " · en aleatorio" : ""),
+          }),
+        )
+      : null,
+    cola,
+  );
+  pintarAvance();
+  if (soloRefrescar) window.scrollTo(0, y);
 }
 
 // ---------- pestaña de la coral ----------
@@ -424,6 +841,7 @@ function reproductor(archivo, etiqueta) {
   });
   audio.addEventListener("play", () => {
     for (const otro of audios) if (otro !== audio) otro.pause();
+    jugador.audio.pause(); // la lista se calla mientras suena este
     boton.replaceChildren(icono(ICONO.pausa));
     boton.setAttribute("aria-label", "Pausar");
   });
@@ -576,12 +994,25 @@ function pintarHimno(id) {
           class: "himno-num",
           text: h.numero !== null ? String(h.numero) : "♪",
         }),
-        el("span", {
-          class: "etiqueta",
-          text: estado.categorias[h.categoria].nombre,
-        }),
+        el(
+          "span",
+          { class: "cabeza-der" },
+          el("span", {
+            class: "etiqueta",
+            text: estado.categorias[h.categoria].nombre,
+          }),
+          botonCorazon(h),
+        ),
       ),
       el("h1", { text: h.titulo }),
+      audioPrincipal(h)
+        ? el(
+            "button",
+            { class: "a-lista", onclick: () => agregarALista(h) },
+            icono(ICONO.agregar),
+            el("span", { text: "Agregar a la lista de reproducción" }),
+          )
+        : null,
       h.nota ? el("p", { class: "nota", text: h.nota }) : null,
       bloqueAudio(h),
       bloqueVoces(h),
@@ -639,7 +1070,9 @@ function ruta() {
   const m = location.hash.match(/^#\/himno\/([\w-]+)$/);
   if (m) pintarHimno(m[1]);
   else if (location.hash === "#/coral") pintarCoral();
+  else if (location.hash === "#/escuchar") pintarEscuchar();
   else pintarInicio();
+  refrescarJugador();
   vista.focus({ preventScroll: true });
 }
 
