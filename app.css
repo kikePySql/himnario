@@ -380,6 +380,76 @@ main {
   color: var(--texto-suave);
   margin: 8px 2px 0;
 }
+/* Pestañas Himnario | Coral */
+.pestanas {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 4px;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+}
+.pestana {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 8px 0;
+  font-size: 15px;
+  color: var(--texto-suave);
+}
+.pestana[aria-selected="true"] {
+  background: var(--fondo);
+  color: var(--texto);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.coral-intro h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 27px;
+  margin: 18px 0 4px;
+}
+.coral-intro p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 15px;
+}
+
+/* Con audio / solo letra, al final de cada fila */
+.fila > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.marca-audio,
+.marca-letra {
+  flex: none;
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.marca-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--acento-suave);
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+.marca-audio svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.marca-letra {
+  color: var(--texto-suave);
+  border: 1px solid var(--linea);
+}
+
 .audios .reproductor + .reproductor,
 .audios .nota + .reproductor {
   margin-top: 8px;

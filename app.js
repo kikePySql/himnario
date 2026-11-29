@@ -152,20 +152,29 @@ function filaHimno(h) {
           class: "fila-sub",
           text:
             (num !== null ? `Himno ${num} · ` : "Coro · ") +
-            estado.categorias[h.categoria].nombre +
-            (esCoral(h) ? " · Coral" : h.audio ? " · Audio" : ""),
+            estado.categorias[h.categoria].nombre,
         }),
       ),
+      // Marca visible: si el canto se puede escuchar o solo trae letra.
+      tieneAudio(h)
+        ? el(
+            "span",
+            { class: "marca-audio" },
+            icono(ICONO.nota),
+            el("span", { text: esCoral(h) ? "Coral" : "Audio" }),
+          )
+        : el("span", { class: "marca-letra", text: "Solo letra" }),
     ),
   );
 }
 
 // Filtros que no son categorías: por lo que tiene el canto.
-const FILTROS_AUDIO = { "@audio": "Con audio", "@coral": "Coral" };
+const tieneAudio = (h) => Boolean(h.audio || h.voces);
+const FILTROS_AUDIO = { "@audio": "Con audio", "@letra": "Solo letra" };
 function pasaFiltro(h, f) {
   if (!f) return true;
-  if (f === "@audio") return Boolean(h.audio || h.voces);
-  if (f === "@coral") return esCoral(h);
+  if (f === "@audio") return tieneAudio(h);
+  if (f === "@letra") return !tieneAudio(h);
   return h.categoria === f;
 }
 
@@ -199,23 +208,6 @@ function pintarInicio() {
     ),
     listaHoy,
   );
-  // La coral: cantos que traen cada voz (soprano, contralto…) aparte.
-  const deCoral = estado.himnos.filter(esCoral);
-  const coralBloque = el(
-    "section",
-    {},
-    el(
-      "div",
-      { class: "seccion" },
-      el("span", { text: "Para la coral" }),
-      el("button", {
-        class: "enlace",
-        text: "Guardar las voces",
-        onclick: () => descargarAudios(deCoral.map((h) => h.id)),
-      }),
-    ),
-    el("ul", { class: "lista" }, deCoral.map(filaHimno)),
-  );
   const tituloTodos = el(
     "div",
     { class: "seccion" },
@@ -234,7 +226,6 @@ function pintarInicio() {
           a.titulo.localeCompare(b.titulo, "es"),
       );
     hoyBloque.hidden = Boolean(q || estado.filtro);
-    coralBloque.hidden = Boolean(q || estado.filtro || !deCoral.length);
     tituloTodos.lastChild.textContent = String(visibles.length);
     listaHoy.replaceChildren(
       ...estado.congregacion.hoy
@@ -282,7 +273,9 @@ function pintarInicio() {
         class: "filtro",
         "data-cat": k,
         "aria-pressed": String(estado.filtro === k),
-        text: nombre,
+        text:
+          nombre +
+          ` (${estado.himnos.filter((h) => pasaFiltro(h, k)).length})`,
         onclick: () => elegir(k),
       }),
     ),
@@ -312,14 +305,74 @@ function pintarInicio() {
   }
 
   vista.replaceChildren(
+    pestanas("himnario"),
     el("div", { class: "buscador" }, icono(ICONO.lupa), entrada),
     filtros,
     hoyBloque,
-    coralBloque,
     tituloTodos,
     listaTodos,
   );
   refrescar();
+}
+
+// ---------- pestañas: Himnario | Coral ----------
+function pestanas(activa) {
+  const boton = (clave, texto, hash) =>
+    el("button", {
+      class: "pestana",
+      role: "tab",
+      "aria-selected": String(activa === clave),
+      text: texto,
+      onclick: () => (location.hash = hash),
+    });
+  return el(
+    "nav",
+    { class: "pestanas", role: "tablist", "aria-label": "Secciones" },
+    boton("himnario", "Himnario", ""),
+    boton("coral", "Coral", "#/coral"),
+  );
+}
+
+// ---------- pestaña de la coral ----------
+// Cantos grabados por la coral y, cuando los hay, cada voz por separado
+// para que cada cuerda ensaye su parte.
+function pintarCoral() {
+  modoHimno(false);
+  const deCoral = estado.himnos.filter(esCoral);
+  const fila = (h) => {
+    const li = filaHimno(h);
+    const voces = (h.voces || []).map((v) => v.voz);
+    const tiene = [h.audio && "Coral completa", ...voces];
+    li.querySelector(".fila-sub").textContent = tiene
+      .filter(Boolean)
+      .join(" · ");
+    return li;
+  };
+  vista.replaceChildren(
+    pestanas("coral"),
+    el(
+      "div",
+      { class: "coral-intro" },
+      el("h1", { text: "Coral" }),
+      el("p", {
+        text:
+          "Cantos grabados por la coral. Algunos traen cada voz " +
+          "por separado (soprano, contralto, tenor, bajo) para " +
+          "que cada uno ensaye su parte.",
+      }),
+    ),
+    el(
+      "div",
+      { class: "seccion" },
+      el("span", { text: deCoral.length + " cantos" }),
+      el("button", {
+        class: "enlace",
+        text: "Guardar para escuchar sin internet",
+        onclick: () => descargarAudios(deCoral.map((h) => h.id)),
+      }),
+    ),
+    el("ul", { class: "lista" }, deCoral.map(fila)),
+  );
 }
 
 // ---------- pantalla de un himno ----------
@@ -532,6 +585,12 @@ function pintarHimno(id) {
       h.nota ? el("p", { class: "nota", text: h.nota }) : null,
       bloqueAudio(h),
       bloqueVoces(h),
+      tieneAudio(h)
+        ? null
+        : el("p", {
+            class: "nota",
+            text: "Este canto todavía no tiene audio: solo la letra.",
+          }),
       h.borrador
         ? el("p", {
             class: "borrador",
@@ -579,6 +638,7 @@ function ruta() {
   detenerAudio();
   const m = location.hash.match(/^#\/himno\/([\w-]+)$/);
   if (m) pintarHimno(m[1]);
+  else if (location.hash === "#/coral") pintarCoral();
   else pintarInicio();
   vista.focus({ preventScroll: true });
 }
