@@ -57,7 +57,10 @@ const ICONO = {
 };
 // Quita tildes y mayúsculas para que «cuan» encuentre «Cuán».
 const normal = (t) =>
-  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 const colorDe = (h) =>
   "c-" + (estado.categorias[h.categoria]?.color || "dorado");
 function minSeg(s) {
@@ -330,7 +333,7 @@ function pintarInicio() {
   refrescar();
 }
 
-// ---------- pestañas: Himnario | Coral ----------
+// ---------- pestañas: Himnario | Coral | Escuchar ----------
 function pestanas(activa) {
   const boton = (clave, texto, hash) =>
     el("button", {
@@ -386,7 +389,7 @@ function botonCorazon(h, alCambiar) {
   return b;
 }
 
-// ---------- reproductor de lista (sigue sonando al cambiar de vista) ---
+// ---------- reproductor de lista (sigue al cambiar de vista) ---
 const audioPrincipal = (h) => h.audio?.archivo || null;
 const conAudio = () => estado.himnos.filter(audioPrincipal);
 const FUENTES = {
@@ -481,7 +484,9 @@ function alternarAleatorio() {
     if (jugador.aleatorio) jugador.lista.barajar();
     else jugador.lista.ordenar();
   }
-  avisar(jugador.aleatorio ? "Aleatorio activado" : "Aleatorio apagado");
+  avisar(
+    jugador.aleatorio ? "Aleatorio activado" : "Aleatorio apagado",
+  );
   refrescarJugador();
 }
 function cambiarRepetir() {
@@ -534,7 +539,12 @@ if ("mediaSession" in navigator) {
 function control(nombre, etiqueta, accion, extra = {}) {
   return el(
     "button",
-    { class: "ctrl", "aria-label": etiqueta, onclick: accion, ...extra },
+    {
+      class: "ctrl",
+      "aria-label": etiqueta,
+      onclick: accion,
+      ...extra,
+    },
     icono(ICONO[nombre]),
   );
 }
@@ -701,8 +711,7 @@ function pintarEscuchar(soloRefrescar = false) {
       el(
         "li",
         {
-          class:
-            colorDe(c) + (c === h ? " sonando" : ""),
+          class: colorDe(c) + (c === h ? " sonando" : ""),
         },
         el(
           "button",
@@ -1031,7 +1040,9 @@ function pintarHimno(id) {
           })
         : null,
       pintarLetra(h),
-      Object.values(h.partes).flat().some((l) => l.includes("/"))
+      Object.values(h.partes)
+        .flat()
+        .some((l) => l.includes("/"))
         ? el("p", {
             class: "nota",
             text: "Lo que está entre barras / … / se repite.",

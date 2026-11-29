@@ -5,8 +5,8 @@
 // - Cada canto es un NODO que conoce a su anterior (ant) y a su
 //   siguiente (sig). Ir hacia adelante o hacia atrás es seguir un
 //   puntero: O(1), sin recorrer nada.
-// - «Repetir todo» es cerrar el círculo: la cola apunta a la cabeza y la
-//   cabeza a la cola. Al terminar el último canto, sig ya es el primero.
+// - «Repetir todo» es cerrar el círculo: la cola apunta a la cabeza
+//   y la cabeza a la cola. Al terminar el último, sig ya es el primero.
 // - Agregar «a continuación» o quitar un canto es reacomodar dos
 //   punteros: O(1), sin correr los demás como en un arreglo.
 // - El modo aleatorio baraja con Fisher–Yates y vuelve a enlazar. Como
@@ -164,7 +164,7 @@ class ListaReproduccion {
       [...this._nodos()].find((n) => n.valor === actual) || this.cabeza;
   }
 
-  // Recorre de la cabeza hasta dar la vuelta (sirve también en círculo).
+  // Recorre desde la cabeza hasta dar la vuelta (sirve en círculo).
   *_nodos() {
     let n = this.cabeza;
     for (let k = 0; n && k < this.tamano; k++, n = n.sig) yield n;
@@ -176,4 +176,5 @@ class ListaReproduccion {
 }
 
 // Para las pruebas con Node (en el navegador no existe `module`).
-if (typeof module !== "undefined") module.exports = { ListaReproduccion };
+if (typeof module !== "undefined")
+  module.exports = { ListaReproduccion };
