@@ -24,7 +24,7 @@ function el(etiqueta, props = {}, ...hijos) {
     else if (v !== null && v !== undefined && v !== false)
       n.setAttribute(k, v === true ? "" : v);
   }
-  for (const h of hijos.flat()) if (h) n.append(h);
+  for (const h of hijos.flat(Infinity)) if (h) n.append(h);
   return n;
 }
 function icono(d) {
@@ -94,23 +94,35 @@ async function urlAudio(ruta) {
     return ruta;
   }
 }
+// Todos los archivos de audio de un canto: el general y las voces.
+const archivosDe = (h) =>
+  [
+    h.audio?.archivo,
+    h.audio2?.archivo,
+    ...(h.voces || []).map((v) => v.archivo),
+  ].filter(Boolean);
+const esCoral = (h) => Boolean(h.coral || h.voces);
 async function descargarAudios(ids) {
-  let ok = 0;
-  const cache = await caches.open(CACHE_AUDIOS);
-  for (const id of ids) {
+  const rutas = ids.flatMap((id) => {
     const h = estado.porId.get(id);
-    if (!h?.audio) continue;
+    return h ? archivosDe(h) : [];
+  });
+  let ok = 0;
+  avisar("Guardando " + rutas.length + " audios…");
+  const cache = await caches.open(CACHE_AUDIOS);
+  for (const ruta of rutas) {
     try {
-      if (!(await cache.match(h.audio.archivo))) {
-        const r = await fetch(h.audio.archivo);
-        if (r.ok) await cache.put(h.audio.archivo, r);
+      if (!(await cache.match(ruta))) {
+        const r = await fetch(ruta);
+        if (r.ok) await cache.put(ruta, r);
+        else continue;
       }
       ok++;
     } catch (_) {}
   }
   avisar(
-    ok === ids.length
-      ? "Listo: estos cantos ya se escuchan sin internet"
+    ok === rutas.length
+      ? "Listo: estos audios ya se escuchan sin internet"
       : "Algunos audios no se pudieron bajar",
   );
 }
@@ -140,11 +152,21 @@ function filaHimno(h) {
           class: "fila-sub",
           text:
             (num !== null ? `Himno ${num} · ` : "Coro · ") +
-            estado.categorias[h.categoria].nombre,
+            estado.categorias[h.categoria].nombre +
+            (esCoral(h) ? " · Coral" : h.audio ? " · Audio" : ""),
         }),
       ),
     ),
   );
+}
+
+// Filtros que no son categorías: por lo que tiene el canto.
+const FILTROS_AUDIO = { "@audio": "Con audio", "@coral": "Coral" };
+function pasaFiltro(h, f) {
+  if (!f) return true;
+  if (f === "@audio") return Boolean(h.audio || h.voces);
+  if (f === "@coral") return esCoral(h);
+  return h.categoria === f;
 }
 
 function coincide(h, q) {
@@ -177,16 +199,34 @@ function pintarInicio() {
     ),
     listaHoy,
   );
+  // La coral: cantos que traen cada voz (soprano, contralto…) aparte.
+  const deCoral = estado.himnos.filter(esCoral);
+  const coralBloque = el(
+    "section",
+    {},
+    el(
+      "div",
+      { class: "seccion" },
+      el("span", { text: "Para la coral" }),
+      el("button", {
+        class: "enlace",
+        text: "Guardar las voces",
+        onclick: () => descargarAudios(deCoral.map((h) => h.id)),
+      }),
+    ),
+    el("ul", { class: "lista" }, deCoral.map(filaHimno)),
+  );
   const tituloTodos = el(
     "div",
     { class: "seccion" },
     el("span", { text: "Todos los cantos" }),
+    el("span", { class: "cuenta" }),
   );
 
   function refrescar() {
     const q = estado.busqueda.trim();
     const visibles = estado.himnos
-      .filter((h) => !estado.filtro || h.categoria === estado.filtro)
+      .filter((h) => pasaFiltro(h, estado.filtro))
       .filter((h) => coincide(h, q))
       .sort(
         (a, b) =>
@@ -194,6 +234,8 @@ function pintarInicio() {
           a.titulo.localeCompare(b.titulo, "es"),
       );
     hoyBloque.hidden = Boolean(q || estado.filtro);
+    coralBloque.hidden = Boolean(q || estado.filtro || !deCoral.length);
+    tituloTodos.lastChild.textContent = String(visibles.length);
     listaHoy.replaceChildren(
       ...estado.congregacion.hoy
         .map((id) => estado.porId.get(id))
@@ -235,6 +277,15 @@ function pintarInicio() {
       text: "Todos",
       onclick: () => elegir(null),
     }),
+    Object.entries(FILTROS_AUDIO).map(([k, nombre]) =>
+      el("button", {
+        class: "filtro",
+        "data-cat": k,
+        "aria-pressed": String(estado.filtro === k),
+        text: nombre,
+        onclick: () => elegir(k),
+      }),
+    ),
     Object.entries(estado.categorias)
       .filter(([k]) => estado.himnos.some((h) => h.categoria === k))
       .map(([k, c]) =>
@@ -264,6 +315,7 @@ function pintarInicio() {
     el("div", { class: "buscador" }, icono(ICONO.lupa), entrada),
     filtros,
     hoyBloque,
+    coralBloque,
     tituloTodos,
     listaTodos,
   );
@@ -271,24 +323,28 @@ function pintarInicio() {
 }
 
 // ---------- pantalla de un himno ----------
-let audioActual = null;
+// Puede haber varios reproductores (general + una voz por cuerda);
+// solo suena uno a la vez.
+const audios = new Set();
 function detenerAudio() {
-  if (audioActual) {
-    audioActual.pause();
-    if (audioActual.src.startsWith("blob:"))
-      URL.revokeObjectURL(audioActual.src);
-    audioActual = null;
+  for (const a of audios) {
+    a.pause();
+    if (a.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
   }
+  audios.clear();
 }
 
-function reproductor(h) {
+function reproductor(archivo, etiqueta) {
   const audio = new Audio();
   audio.preload = "metadata";
-  audioActual = audio;
+  audios.add(audio);
   let cargado = false;
   const boton = el(
     "button",
-    { class: "play", "aria-label": "Reproducir" },
+    {
+      class: "play",
+      "aria-label": "Reproducir" + (etiqueta ? " " + etiqueta : ""),
+    },
     icono(ICONO.play),
   );
   const barra = el("input", {
@@ -304,7 +360,7 @@ function reproductor(h) {
 
   boton.addEventListener("click", async () => {
     if (!cargado) {
-      audio.src = await urlAudio(h.audio.archivo);
+      audio.src = await urlAudio(archivo);
       cargado = true;
     }
     if (audio.paused)
@@ -314,6 +370,7 @@ function reproductor(h) {
     else audio.pause();
   });
   audio.addEventListener("play", () => {
+    for (const otro of audios) if (otro !== audio) otro.pause();
     boton.replaceChildren(icono(ICONO.pausa));
     boton.setAttribute("aria-label", "Pausar");
   });
@@ -337,21 +394,48 @@ function reproductor(h) {
 
   return el(
     "div",
-    {},
+    { class: "reproductor" },
+    boton,
     el(
       "div",
-      { class: "reproductor" },
-      boton,
-      el(
-        "div",
-        { class: "pista" },
-        barra,
-        el("div", { class: "tiempos" }, tActual, tTotal),
-      ),
+      { class: "pista" },
+      etiqueta ? el("div", { class: "voz", text: etiqueta }) : null,
+      barra,
+      el("div", { class: "tiempos" }, tActual, tTotal),
     ),
-    h.audio.cubre && h.audio.cubre !== "Completo."
-      ? el("p", { class: "nota", text: "Audio: " + h.audio.cubre })
-      : null,
+  );
+}
+
+// El audio principal y, si hay, una segunda grabación (p. ej. la
+// melodía sola, que sirve para aprenderse el canto).
+function bloqueAudio(h) {
+  const lista = [h.audio, h.audio2].filter(Boolean);
+  if (!lista.length) return null;
+  const varios = lista.length > 1;
+  return el(
+    "div",
+    { class: varios ? "audios" : "" },
+    lista.map((a) => [
+      reproductor(a.archivo, varios ? a.fuente : null),
+      a.cubre && a.cubre !== "Completo."
+        ? el("p", { class: "nota", text: "Audio: " + a.cubre })
+        : null,
+    ]),
+  );
+}
+
+// Voces de la coral: un reproductor por cuerda para ensayar cada parte.
+function bloqueVoces(h) {
+  if (!h.voces?.length) return null;
+  return el(
+    "section",
+    { class: "voces", "aria-label": "Voces de la coral" },
+    el("h2", { text: "Voces de la coral" }),
+    el("p", {
+      class: "nota",
+      text: "Escucha tu cuerda sola para aprenderte la parte.",
+    }),
+    h.voces.map((v) => reproductor(v.archivo, v.voz)),
   );
 }
 
@@ -445,7 +529,9 @@ function pintarHimno(id) {
         }),
       ),
       el("h1", { text: h.titulo }),
-      h.audio ? reproductor(h) : null,
+      h.nota ? el("p", { class: "nota", text: h.nota }) : null,
+      bloqueAudio(h),
+      bloqueVoces(h),
       h.borrador
         ? el("p", {
             class: "borrador",
@@ -455,6 +541,12 @@ function pintarHimno(id) {
           })
         : null,
       pintarLetra(h),
+      Object.values(h.partes).flat().some((l) => l.includes("/"))
+        ? el("p", {
+            class: "nota",
+            text: "Lo que está entre barras / … / se repite.",
+          })
+        : null,
       el(
         "nav",
         { class: "pie-himno", "aria-label": "Otros cantos" },

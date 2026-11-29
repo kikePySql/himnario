@@ -30,7 +30,10 @@ El QR no cambia nunca: guarda solo la dirección, y las actualizaciones llegan s
   | Oración | azul |
   | Esperanza | amarillo |
 
+- **362 cantos**: los 358 del himnario de diapositivas de la Iglesia de Cristo de Itagüí, más coros sin número.
 - Lista de **cantos de hoy** para el culto.
+- Sección **Para la coral**: grabaciones de la coral y, cuando las hay, cada voz por separado (tenor, bajo…) para ensayar la parte propia. Filtros «Con audio» y «Coral».
+- Algunos cantos traen dos audios: la coral (armonía completa) y la melodía sola grabada en la iglesia.
 - Reproductor de audio. Cada audio se guarda en el celular la primera vez que se escucha.
 - Las estrofas van numeradas y el coro en cursiva. Las repeticiones se marcan con «×2», y el coro, una vez mostrado,
   se puede desplegar de nuevo con un botón.
@@ -74,6 +77,12 @@ iconos/               ícono de la app
 - **`partes`:** cada estrofa (`e1`, `e2`…) y el coro (`c`) se escriben **una sola vez**, línea por línea.
 - **`orden`:** cómo se canta. `"c*2"` significa que esa parte se repite dos veces.
 - **`borrador: true`:** muestra el aviso «Letra en revisión» mientras no se haya comprobado la letra.
+- **`audio` / `audio2`:** grabación principal y una segunda opcional; `fuente` es la etiqueta que se muestra.
+- **`voces`:** lista de `{ "voz": "Tenor", "archivo": "audios/…" }`, una por cuerda de la coral.
+- **`coral: true`:** el canto aparece en «Para la coral».
+- En la letra, lo que está entre barras `/ … /` se repite, como en las diapositivas.
+
+`datos/himnos.json` no se edita a mano: lo genera `herramientas/construir_datos.py` (fuera de este repositorio) a partir del PDF y de una lista de cantos revisados a mano.
 
 ### Agregar o cambiar un canto
 
@@ -97,7 +106,8 @@ iconos/               ícono de la app
 ## Planes
 
 - Más cantos del himnario, con su audio.
-- Audios por voz (soprano, contralto, tenor y bajo) para aprender cada parte.
+- Completar las voces que faltan (soprano y contralto) y más audios.
+- Revisar las categorías: hoy se asignan solas por palabras de la letra.
 - Una dirección por congregación, compartiendo el mismo catálogo.
 - Aviso de «hay cantos nuevos» al abrir la app.
 
