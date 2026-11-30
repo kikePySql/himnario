@@ -136,8 +136,8 @@ function pintarCoros() {
       el("p", {
         text:
           "Cantos a tres o más voces, en tonos o con letras " +
-          "distintas al mismo tiempo. " +
-          "Elige tu voz y ensaya tu parte " +
+          "distintas al mismo tiempo. Elige tu voz y ensaya tu " +
+          "parte " +
           "sola, al frente o con todo el coro.",
       }),
     ),
@@ -485,11 +485,9 @@ function mezclador(h) {
     class: "nota",
     hidden: "",
     text:
-      "Estas voces se grabaron por separado y no van al mismo " +
-      "tiempo: " +
-      "se escuchan de a una. Cuando el coro las grabe juntas, " +
-      "se podrán " +
-      "mezclar.",
+      "Estas voces se grabaron por separado y no van al " +
+      "mismo tiempo: se escuchan de a una. Cuando el coro " +
+      "las grabe juntas, se podrán mezclar.",
   });
 
   function pintar() {
