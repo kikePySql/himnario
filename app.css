@@ -973,3 +973,527 @@ body.con-mini main {
   opacity: 0.55;
   cursor: default;
 }
+
+/* ---------- Escuchar: melodías o coros ---------- */
+.versiones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.version {
+  font: inherit;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.version small {
+  font-size: 12px;
+  color: var(--texto-suave);
+  line-height: 1.25;
+}
+.version[aria-pressed="true"] {
+  border-color: var(--dorado);
+  box-shadow: inset 0 0 0 1px var(--dorado);
+  background: var(--dorado-suave);
+}
+
+/* ---------- enlaces del himno a Coros y Dúos ---------- */
+.especiales {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.especial {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+}
+.especial span {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--voz-t);
+}
+.especial.duos span {
+  background: var(--voz-s);
+}
+
+/* ---------- colores de las cuerdas ---------- */
+:root {
+  --voz-s: #c2557a; /* soprano */
+  --voz-c: #8a5cc2; /* contralto */
+  --voz-t: #2f8f6f; /* tenor */
+  --voz-b: #3f6fb5; /* bajo */
+}
+.c-S { --voz: var(--voz-s); }
+.c-C { --voz: var(--voz-c); }
+.c-T { --voz: var(--voz-t); }
+.c-B { --voz: var(--voz-b); }
+
+.intro-especial {
+  padding: 16px;
+  border-radius: 16px;
+  margin: 8px 0 4px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--voz-t) 22%, var(--superficie)),
+    color-mix(in srgb, var(--voz-b) 22%, var(--superficie))
+  );
+}
+.intro-especial.duos {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--voz-b) 22%, var(--superficie)),
+    color-mix(in srgb, var(--voz-s) 22%, var(--superficie))
+  );
+}
+.intro-especial h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  margin: 0 0 4px;
+}
+.intro-especial p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Mi voz: cuatro botones grandes */
+.mi-voz {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (min-width: 560px) {
+  .mi-voz {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.cuerda {
+  font: inherit;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.cuerda .cuerda-letra {
+  grid-row: span 2;
+}
+.cuerda small {
+  font-size: 11px;
+  color: var(--texto-suave);
+  line-height: 1.2;
+}
+.cuerda[aria-checked="true"] {
+  border-color: var(--voz);
+  box-shadow: inset 0 0 0 2px var(--voz);
+  background: color-mix(in srgb, var(--voz) 14%, var(--superficie));
+  transform: translateY(-1px);
+}
+.cuerda-letra {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  background: var(--voz, var(--texto-suave));
+  flex: none;
+}
+.resumen-voz {
+  font-size: 14px;
+  color: var(--texto-suave);
+  margin: 10px 2px 0;
+}
+
+/* Tarjetas de la lista de coros y dúos */
+.tarjetas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.tarjeta {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  text-align: left;
+}
+.tarjeta:hover {
+  border-color: var(--texto-suave);
+}
+.tarjeta-titulo {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 19px;
+}
+.tarjeta-sub {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.puntos {
+  display: inline-flex;
+  gap: 4px;
+  margin: 4px 0;
+}
+.punto {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1.5px dashed var(--linea);
+  color: var(--texto-suave);
+}
+.punto.hay {
+  border: 0;
+  background: var(--voz, var(--texto));
+  color: #fff;
+}
+.punto.hay:not([class*="c-"]) {
+  color: var(--fondo);
+}
+.punto.mia {
+  outline: 2px solid var(--dorado);
+  outline-offset: 1px;
+}
+.leyenda {
+  font-size: 12px;
+  color: var(--texto-suave);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0 2px 8px;
+}
+.leyenda .punto {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+/* ---------- pantalla de un coro ---------- */
+.etiqueta.coro-et {
+  background: var(--voz-t);
+  color: #fff;
+}
+.etiqueta.duo-et {
+  background: var(--voz-s);
+  color: #fff;
+}
+.especial-coro::before {
+  background: linear-gradient(
+    90deg,
+    var(--voz-s),
+    var(--voz-c),
+    var(--voz-t),
+    var(--voz-b)
+  );
+}
+.especial-duo::before {
+  background: linear-gradient(90deg, var(--voz-b), var(--voz-s));
+}
+.coro-completo,
+.mezclador {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+}
+.coro-completo h2,
+.mezclador h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.transporte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.transporte .pista {
+  flex: 1;
+  min-width: 0;
+}
+.barra-tramo {
+  position: relative;
+}
+.barra-tramo input {
+  width: 100%;
+  position: relative;
+}
+.marca-tramo {
+  position: absolute;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dorado) 45%, transparent);
+  pointer-events: none;
+}
+.ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 8px;
+}
+.ajuste,
+.vel,
+.mini-btn,
+.tramo-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: var(--fondo);
+  color: var(--texto);
+  cursor: pointer;
+}
+.ajuste[aria-pressed="true"],
+.vel[aria-pressed="true"],
+.tramo-btn[aria-pressed="true"] {
+  background: var(--texto);
+  color: var(--fondo);
+  border-color: var(--texto);
+}
+.ajuste:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.filas-voz {
+  display: grid;
+  gap: 6px;
+}
+.fila-voz {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  border-left: 4px solid var(--voz);
+  transition: opacity 0.15s;
+}
+.fila-voz .cuerda-letra {
+  grid-row: span 3;
+}
+.fila-voz-nombre {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.fila-voz-nombre small,
+.fila-voz > small {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.fila-voz input[type="range"] {
+  width: 100%;
+  accent-color: var(--voz);
+}
+.fila-voz .mini-btns {
+  display: flex;
+  gap: 6px;
+}
+.fila-voz.mia {
+  box-shadow: inset 0 0 0 1px var(--voz);
+}
+.fila-voz.callada {
+  opacity: 0.5;
+}
+.fila-voz.falta {
+  opacity: 0.6;
+  border-left-style: dashed;
+  grid-template-columns: auto 1fr auto;
+}
+.fila-voz.falta .cuerda-letra {
+  grid-row: auto;
+}
+.mini-btn[aria-pressed="true"] {
+  background: var(--voz);
+  border-color: var(--voz);
+  color: #fff;
+}
+.velocidad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.tramo-btn {
+  width: 100%;
+}
+
+/* ---------- dúos: la letra como conversación ---------- */
+.parte-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lado {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.lado small {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.lado.v {
+  --voz: var(--voz-b);
+}
+.lado.m {
+  --voz: var(--voz-s);
+}
+.lado[aria-checked="true"] {
+  border-color: var(--voz);
+  box-shadow: inset 0 0 0 2px var(--voz);
+  background: color-mix(in srgb, var(--voz) 14%, var(--superficie));
+}
+.conversacion {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.bloque-duo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--tam-letra);
+}
+.bloque-duo.coro {
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--superficie);
+}
+.bloque-duo .coro-et {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.burbuja {
+  font: inherit;
+  font-family: var(--serif);
+  max-width: 85%;
+  padding: 6px 12px 8px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  text-align: left;
+  color: var(--texto);
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+  line-height: 1.3;
+}
+.burbuja small {
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.burbuja.v {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--voz-b) 16%, var(--fondo));
+  border-bottom-left-radius: 4px;
+}
+.burbuja.m {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--voz-s) 16%, var(--fondo));
+  border-bottom-right-radius: 4px;
+}
+.burbuja.t {
+  align-self: center;
+  max-width: 100%;
+  background: var(--superficie);
+  border-color: var(--linea);
+  text-align: center;
+  align-items: center;
+}
+.burbuja.mia.v {
+  border-color: var(--voz-b);
+  box-shadow: 0 0 0 1px var(--voz-b);
+}
+.burbuja.mia.m {
+  border-color: var(--voz-s);
+  box-shadow: 0 0 0 1px var(--voz-s);
+}
+.burbuja.otra {
+  opacity: 0.55;
+}
+.burbuja.tapada {
+  cursor: pointer;
+}
+.burbuja.tapada span {
+  color: transparent;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--texto-suave) 0 6px,
+    transparent 6px 10px
+  );
+  border-radius: 4px;
+  opacity: 0.4;
+}
+.eco-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.eco-mini .burbuja {
+  padding: 4px 10px;
+  font-size: 15px;
+}
