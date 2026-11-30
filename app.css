@@ -225,6 +225,36 @@ main {
   color: var(--acento-texto, var(--texto));
   border-color: var(--acento, var(--texto-suave));
 }
+/* División principal: Todos | Alabanza | Adoración */
+.division {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.div-btn {
+  border: 1px solid var(--linea);
+  background: var(--fondo);
+  border-radius: 12px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--acento-texto, var(--texto));
+}
+.div-btn small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+.div-btn[aria-pressed="true"] {
+  background: var(--acento-suave, var(--superficie));
+  border-color: var(--acento, var(--texto));
+  border-width: 2px;
+}
 .seccion {
   margin: 18px 0 4px;
   font-size: 13px;

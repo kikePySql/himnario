@@ -21,19 +21,17 @@ El QR no cambia nunca: guarda solo la dirección, y las actualizaciones llegan s
 ## Qué hace
 
 - Buscador por número o por cualquier frase, sin importar las tildes.
-- Filtros por tipo de canto, con un color para cada uno:
+- Los cantos se dividen en dos grupos, cada uno con su color. Arriba se elige Todos, Alabanza o Adoración, y se puede combinar con los filtros de audio.
 
-  | Tipo | Color |
-  |---|---|
-  | Alabanza | dorado |
-  | Cruz y salvación (la cruz, la Santa Cena, invitaciones) | rojo |
-  | Oración y fe (súplica, confianza, vida cristiana) | azul |
-  | Esperanza (el cielo, la venida de Cristo) | amarillo |
+  | Grupo | Qué tiene | Color |
+  |---|---|---|
+  | Alabanza (239) | Habla de Dios o invita a alabarlo: celebración, testimonio, invitación, lucha y esperanza. Suelen ser los movidos. | dorado |
+  | Adoración (123) | Le habla directo a Dios, en tono íntimo o reverente: entrega, súplica, gratitud, la cruz. Suelen ser los lentos. | azul |
 
 - **362 cantos**: los 358 del himnario de diapositivas de la Iglesia de Cristo de Itagüí, más coros sin número.
 - Lista de **cantos de hoy** para el culto.
-- Pestaña **Coral**, aparte del himnario: grabaciones de la coral y, cuando las hay, cada voz por separado (tenor, bajo…) para ensayar la parte propia.
-- Pestaña **Escuchar**: reproduce en secuencia todos los audios, los favoritos o los de la coral, con anterior/siguiente, **aleatorio** y **repetir** (nada, toda la lista o un canto). Muestra la lista de reproducción; se puede saltar a un canto, quitarlo o agregar otro «a continuación» desde su página. Sigue sonando al cambiar de vista (barra fija abajo) y responde a los botones de la pantalla bloqueada.
+- Pestaña **Dúo y coral**, aparte del himnario, con dos apartados. Dúo: cantos para hombre y mujer (por ahora vacío). Coral: las grabaciones de la coral y, cuando las hay, cada voz por separado (tenor, bajo…) para ensayar la parte propia.
+- Pestaña **Escuchar**: reproduce en secuencia todos los audios, los favoritos, los de alabanza, los de adoración o los de dúo y coral, con anterior/siguiente, **aleatorio** y **repetir** (nada, toda la lista o un canto). Muestra la lista de reproducción; se puede saltar a un canto, quitarlo o agregar otro «a continuación» desde su página. Sigue sonando al cambiar de vista (barra fija abajo) y responde a los botones de la pantalla bloqueada.
 - **Favoritos** con un corazón; se guardan solo en el celular y tienen su propio filtro.
 - Cada canto dice si tiene **audio** o es **solo letra**, y hay filtros para cada caso.
 - Algunos cantos traen dos audios: la coral (armonía completa) y la melodía sola grabada en la iglesia.
@@ -86,7 +84,8 @@ Es una **lista doblemente enlazada circular**: cada nodo apunta al anterior y al
 - **`borrador: true`:** muestra el aviso «Letra en revisión» mientras no se haya comprobado la letra.
 - **`audio` / `audio2`:** grabación principal y una segunda opcional; `fuente` es la etiqueta que se muestra.
 - **`voces`:** lista de `{ "voz": "Tenor", "archivo": "audios/…" }`, una por cuerda de la coral.
-- **`coral: true`:** el canto aparece en la pestaña Coral.
+- **`coral: true`:** el canto aparece en el apartado Coral de la pestaña Dúo y coral.
+- **`duo: true`:** el canto aparece en el apartado Dúo. Se marca en `herramientas/curados.json`.
 - En la letra, lo que está entre barras `/ … /` se repite, como en las diapositivas.
 
 `datos/himnos.json` no se edita a mano: lo genera `herramientas/construir_datos.py` (fuera de este repositorio) a partir del PDF y de una lista de cantos revisados a mano.
