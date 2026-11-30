@@ -1,7 +1,7 @@
 // Service worker: guarda la app y las letras en el celular para que
 // funcione sin internet. Los audios los guarda app.js (caché
 // "himnario-audios-v1") la primera vez que se escuchan.
-const VERSION = "himnario-app-v10";
+const VERSION = "himnario-app-v11";
 const ARCHIVOS = [
   "./",
   "index.html",

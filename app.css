@@ -91,7 +91,11 @@
 }
 .c-ambas .num,
 .himno.c-ambas::before {
-  background: linear-gradient(135deg, var(--dorado-suave) 50%, var(--azul-suave) 50%);
+  background: linear-gradient(
+    135deg,
+    var(--dorado-suave) 50%,
+    var(--azul-suave) 50%
+  );
 }
 .himno.c-ambas::before {
   background: linear-gradient(90deg, var(--dorado), var(--azul));
@@ -1042,10 +1046,18 @@ body.con-mini main {
   --voz-t: #2f8f6f; /* tenor */
   --voz-b: #3f6fb5; /* bajo */
 }
-.c-S { --voz: var(--voz-s); }
-.c-C { --voz: var(--voz-c); }
-.c-T { --voz: var(--voz-t); }
-.c-B { --voz: var(--voz-b); }
+.c-S {
+  --voz: var(--voz-s);
+}
+.c-C {
+  --voz: var(--voz-c);
+}
+.c-T {
+  --voz: var(--voz-t);
+}
+.c-B {
+  --voz: var(--voz-b);
+}
 
 .intro-especial {
   padding: 16px;
@@ -1099,7 +1111,9 @@ body.con-mini main {
   background: var(--superficie);
   color: var(--texto);
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
 .cuerda .cuerda-letra {
   grid-row: span 2;
