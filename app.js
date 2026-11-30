@@ -126,11 +126,11 @@ const enDivision = (h, k) =>
 const nombreCat = (h) => estado.categorias[h.categoria]?.nombre || "";
 // Sin números: la iglesia pidió ordenar por orden alfabético. Se ignoran
 // los signos iniciales (¡, ¿, «) y las tildes.
-const claveAlfa = (t) =>
-  normal(t).replace(/^[^a-z0-9ñ]+/, "");
+const claveAlfa = (t) => normal(t).replace(/^[^a-z0-9ñ]+/, "");
 const alfabetico = (a, b) =>
   claveAlfa(a.titulo).localeCompare(claveAlfa(b.titulo), "es");
-const inicial = (h) => claveAlfa(h.titulo).charAt(0).toUpperCase() || "#";
+const inicial = (h) =>
+  claveAlfa(h.titulo).charAt(0).toUpperCase() || "#";
 async function descargarAudios(ids) {
   const rutas = ids.flatMap((id) => {
     const h = estado.porId.get(id);
@@ -255,9 +255,10 @@ function pintarInicio() {
     let antes = "";
     return cantos.flatMap((h) => {
       const l = inicial(h);
-      const filas = l !== antes
-        ? [el("li", { class: "letra-sep", text: l }), filaHimno(h)]
-        : [filaHimno(h)];
+      const filas =
+        l !== antes
+          ? [el("li", { class: "letra-sep", text: l }), filaHimno(h)]
+          : [filaHimno(h)];
       antes = l;
       return filas;
     });
@@ -331,7 +332,9 @@ function pintarInicio() {
     { class: "division", role: "group", "aria-label": "División" },
     [["", { nombre: "Todos", color: "" }]]
       .concat(
-        Object.entries(estado.categorias).filter(([k]) => k !== "ambas"),
+        Object.entries(estado.categorias).filter(
+          ([k]) => k !== "ambas",
+        ),
       )
       .map(([k, c]) => {
         const n = estado.himnos.filter((h) => enDivision(h, k)).length;
@@ -519,7 +522,9 @@ function cambiarVersion(v) {
     jugador.lista.cargar([], 0);
     jugador.fuente = null;
   }
-  avisar(v === "coro" ? "Escuchando los coros" : "Escuchando las melodías");
+  avisar(
+    v === "coro" ? "Escuchando los coros" : "Escuchando las melodías",
+  );
   refrescarJugador();
 }
 
@@ -983,7 +988,10 @@ function enlacesEspeciales(h) {
     enlaces.map(([texto, hash, cual]) =>
       el(
         "button",
-        { class: "especial " + cual, onclick: () => (location.hash = hash) },
+        {
+          class: "especial " + cual,
+          onclick: () => (location.hash = hash),
+        },
         el("span", { text: cual === "coros" ? "Coro" : "Dúo" }),
         el("strong", { text: texto + " ›" }),
       ),

@@ -26,9 +26,14 @@ function selectorVoz(alCambiar) {
     "aria-label": "Mi voz",
   });
   const pintar = () =>
-    caja.querySelectorAll("button").forEach((b) =>
-      b.setAttribute("aria-checked", String(b.dataset.voz === miVoz())),
-    );
+    caja
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.setAttribute(
+          "aria-checked",
+          String(b.dataset.voz === miVoz()),
+        ),
+      );
   for (const c of CUERDAS)
     caja.append(
       el(
@@ -191,8 +196,7 @@ function mezclador(h) {
   const maestro = () =>
     (solo ? hay.find((p) => p.voz === solo) : hay.find(suena))?.audio ||
     hay[0].audio;
-  const suena = (p) =>
-    solo ? p.voz === solo : !p.mute && p.nivel > 0;
+  const suena = (p) => (solo ? p.voz === solo : !p.mute && p.nivel > 0);
 
   async function preparar() {
     if (listo) return;
@@ -202,7 +206,10 @@ function mezclador(h) {
         p.audio.src = await urlAudio(p.grab.archivo);
         await new Promise((ok) => {
           if (p.audio.readyState >= 1) ok();
-          else p.audio.addEventListener("loadedmetadata", ok, { once: true });
+          else
+            p.audio.addEventListener("loadedmetadata", ok, {
+              once: true,
+            });
         });
       }),
     );
@@ -218,7 +225,8 @@ function mezclador(h) {
     } catch (_) {
       ctx = null; // sin Web Audio: se usa audio.volume
     }
-    if (separadas && !solo) solo = (hay.find((p) => p.voz === miVoz()) || hay[0]).voz;
+    if (separadas && !solo)
+      solo = (hay.find((p) => p.voz === miVoz()) || hay[0]).voz;
     aplicar();
     pintar();
   }
@@ -234,13 +242,15 @@ function mezclador(h) {
       if (separadas && p.voz !== solo) p.audio.pause();
     }
   }
-  const activas = () => (separadas ? hay.filter((p) => p.voz === solo) : hay);
+  const activas = () =>
+    separadas ? hay.filter((p) => p.voz === solo) : hay;
 
   async function tocar() {
     await preparar();
     if (ctx?.state === "suspended") await ctx.resume();
     jugador.audio.pause();
-    for (const a of audios) if (!hay.some((p) => p.audio === a)) a.pause();
+    for (const a of audios)
+      if (!hay.some((p) => p.audio === a)) a.pause();
     const t = maestro().currentTime;
     for (const p of activas()) {
       p.audio.currentTime = t;
@@ -261,7 +271,9 @@ function mezclador(h) {
     { class: "play grande", "aria-label": "Reproducir las voces" },
     icono(ICONO.play),
   );
-  play.addEventListener("click", () => (sonando() ? pausar() : tocar()));
+  play.addEventListener("click", () =>
+    sonando() ? pausar() : tocar(),
+  );
   const barra = el("input", {
     type: "range",
     min: "0",
@@ -293,7 +305,11 @@ function mezclador(h) {
       if (tramo && t >= tramo.fin) ir(tramo.ini);
       if (!separadas)
         for (const o of hay)
-          if (o !== p && !o.audio.paused && Math.abs(o.audio.currentTime - t) > 0.12)
+          if (
+            o !== p &&
+            !o.audio.paused &&
+            Math.abs(o.audio.currentTime - t) > 0.12
+          )
             o.audio.currentTime = t;
     });
     p.audio.addEventListener("play", pintarPlay);
@@ -308,7 +324,10 @@ function mezclador(h) {
   function pintarPlay() {
     const s = hay.some((p) => !p.audio.paused);
     play.replaceChildren(icono(s ? ICONO.pausa : ICONO.play));
-    play.setAttribute("aria-label", s ? "Pausar" : "Reproducir las voces");
+    play.setAttribute(
+      "aria-label",
+      s ? "Pausar" : "Reproducir las voces",
+    );
   }
 
   // Ajustes rápidos según «Mi voz».
@@ -316,7 +335,11 @@ function mezclador(h) {
     const v = miVoz();
     if (!v || !vozGrabada(h, v)) {
       if (modo !== "todas") {
-        avisar(v ? "Tu voz todavía no está grabada en este coro" : "Primero elige tu voz arriba");
+        avisar(
+          v
+            ? "Tu voz todavía no está grabada en este coro"
+            : "Primero elige tu voz arriba",
+        );
         return;
       }
     }
@@ -342,7 +365,12 @@ function mezclador(h) {
       ["frente", "Mi voz al frente"],
       ["todas", "Todas iguales"],
     ].map(([k, t]) =>
-      el("button", { class: "ajuste", "data-k": k, text: t, onclick: () => ajuste(k) }),
+      el("button", {
+        class: "ajuste",
+        "data-k": k,
+        text: t,
+        onclick: () => ajuste(k),
+      }),
     ),
   );
 
@@ -370,7 +398,10 @@ function mezclador(h) {
     const t = maestro().currentTime;
     if (!tramo) tramo = { ini: t, fin: Infinity };
     else if (tramo.fin === Infinity) {
-      if (t - tramo.ini < 1) return avisar("Deja sonar un poco más antes de marcar el final");
+      if (t - tramo.ini < 1)
+        return avisar(
+          "Deja sonar un poco más antes de marcar el final",
+        );
       tramo.fin = t;
       ir(tramo.ini);
     } else tramo = null;
@@ -426,7 +457,10 @@ function mezclador(h) {
     });
     const caja = el(
       "div",
-      { class: "fila-voz c-" + p.letra + (p.voz === miVoz() ? " mia" : "") },
+      {
+        class:
+          "fila-voz c-" + p.letra + (p.voz === miVoz() ? " mia" : ""),
+      },
       el("span", { class: "cuerda-letra", text: p.letra }),
       el(
         "span",
@@ -458,9 +492,14 @@ function mezclador(h) {
   function pintar() {
     filas.replaceChildren(...pistas.map(fila));
     avisoSeparadas.hidden = !separadas;
-    velocidades.querySelectorAll(".vel").forEach((b) =>
-      b.setAttribute("aria-pressed", String(Number(b.dataset.v) === velocidad)),
-    );
+    velocidades
+      .querySelectorAll(".vel")
+      .forEach((b) =>
+        b.setAttribute(
+          "aria-pressed",
+          String(Number(b.dataset.v) === velocidad),
+        ),
+      );
     ajustes.querySelectorAll(".ajuste").forEach((b) => {
       const k = b.dataset.k;
       const activo =
@@ -523,57 +562,63 @@ function pintarCoro(id) {
   const armar = () =>
     zona.replaceChildren(
       ...[
-      h.armonia
-        ? el(
-            "section",
-            { class: "coro-completo" },
-            el("h2", { text: "Coro completo" }),
-            el("p", {
-              class: "nota",
-              text: "Todas las voces juntas, como suena el día del culto.",
-            }),
-            reproductor(h.armonia.archivo, null),
-          )
-        : null,
-      h.voces?.length
-        ? mezclador(h)
-        : el(
-            "section",
-            { class: "mezclador vacio-voces" },
-            el("h2", { text: "Ensayo por voces" }),
-            el("p", {
-              class: "nota",
-              text:
-                "Las voces por separado todavía no están grabadas. " +
-                "Cuando el coro las grabe, aquí cada uno podrá " +
-                "escuchar su parte sola o al frente.",
-            }),
-            el(
-              "div",
-              { class: "filas-voz" },
-              CUERDAS.map((c) =>
-                el(
-                  "div",
-                  { class: "fila-voz falta c-" + c.letra },
-                  el("span", { class: "cuerda-letra", text: c.letra }),
-                  el("span", { class: "fila-voz-nombre", text: c.voz }),
-                  el("small", { text: "por grabar" }),
+        h.armonia
+          ? el(
+              "section",
+              { class: "coro-completo" },
+              el("h2", { text: "Coro completo" }),
+              el("p", {
+                class: "nota",
+                text: "Todas las voces juntas, como suena el día del culto.",
+              }),
+              reproductor(h.armonia.archivo, null),
+            )
+          : null,
+        h.voces?.length
+          ? mezclador(h)
+          : el(
+              "section",
+              { class: "mezclador vacio-voces" },
+              el("h2", { text: "Ensayo por voces" }),
+              el("p", {
+                class: "nota",
+                text:
+                  "Las voces por separado todavía no están grabadas. " +
+                  "Cuando el coro las grabe, aquí cada uno podrá " +
+                  "escuchar su parte sola o al frente.",
+              }),
+              el(
+                "div",
+                { class: "filas-voz" },
+                CUERDAS.map((c) =>
+                  el(
+                    "div",
+                    { class: "fila-voz falta c-" + c.letra },
+                    el("span", {
+                      class: "cuerda-letra",
+                      text: c.letra,
+                    }),
+                    el("span", {
+                      class: "fila-voz-nombre",
+                      text: c.voz,
+                    }),
+                    el("small", { text: "por grabar" }),
+                  ),
                 ),
               ),
             ),
-          ),
-      h.melodia
-        ? el(
-            "p",
-            { class: "nota" },
-            "¿Quieres aprender primero la melodía? ",
-            el("button", {
-              class: "enlace",
-              text: "Escúchala aquí",
-              onclick: () => (location.hash = "#/himno/" + h.id),
-            }),
-          )
-        : null,
+        h.melodia
+          ? el(
+              "p",
+              { class: "nota" },
+              "¿Quieres aprender primero la melodía? ",
+              el("button", {
+                class: "enlace",
+                text: "Escúchala aquí",
+                onclick: () => (location.hash = "#/himno/" + h.id),
+              }),
+            )
+          : null,
       ].filter(Boolean),
     );
   armar();
@@ -665,9 +710,14 @@ function selectorParte(alCambiar) {
     "aria-label": "Yo canto con",
   });
   const pintar = () =>
-    caja.querySelectorAll("button").forEach((b) =>
-      b.setAttribute("aria-checked", String(b.dataset.p === miParteDuo())),
-    );
+    caja
+      .querySelectorAll("button")
+      .forEach((b) =>
+        b.setAttribute(
+          "aria-checked",
+          String(b.dataset.p === miParteDuo()),
+        ),
+      );
   for (const k of ["V", "M"])
     caja.append(
       el(
@@ -745,9 +795,17 @@ function pintarDuos() {
           "la responden. Elige con quién cantas y la app te marca tu parte.",
       }),
     ),
-    el("div", { class: "seccion" }, el("span", { text: "Yo canto con" })),
+    el(
+      "div",
+      { class: "seccion" },
+      el("span", { text: "Yo canto con" }),
+    ),
     selectorParte(refrescar),
-    el("div", { class: "seccion" }, el("span", { text: `Dúos · ${duos.length}` })),
+    el(
+      "div",
+      { class: "seccion" },
+      el("span", { text: `Dúos · ${duos.length}` }),
+    ),
     lista,
   );
 }
@@ -780,7 +838,9 @@ function pintarDuo(id) {
         el(
           "div",
           { class: "bloque-duo" + (b.coro ? " coro" : "") },
-          b.coro ? el("span", { class: "coro-et", text: "Coro" }) : null,
+          b.coro
+            ? el("span", { class: "coro-et", text: "Coro" })
+            : null,
           b.frases.map((f) => {
             const esMia = mia && (f.quien === mia || f.quien === "T");
             if (mia && f.quien === mia) mias++;
@@ -795,10 +855,12 @@ function pintarDuo(id) {
                   (tapada ? " tapada" : ""),
                 "aria-label":
                   PARTES_DUO[f.quien].nombre + ": " + f.texto,
-                onclick: (e) => e.currentTarget.classList.remove("tapada"),
+                onclick: (e) =>
+                  e.currentTarget.classList.remove("tapada"),
               },
               el("small", {
-                text: PARTES_DUO[f.quien].nombre + (f.eco ? " · eco" : ""),
+                text:
+                  PARTES_DUO[f.quien].nombre + (f.eco ? " · eco" : ""),
               }),
               el("span", { text: f.texto }),
             );
@@ -833,7 +895,11 @@ function pintarDuo(id) {
       ),
       el("h1", { text: h.titulo }),
       bloqueAudio(h),
-      el("div", { class: "seccion" }, el("span", { text: "Yo canto con" })),
+      el(
+        "div",
+        { class: "seccion" },
+        el("span", { text: "Yo canto con" }),
+      ),
       selectorParte(pintar),
       el("div", { class: "ajustes" }, bOcultar),
       conteo,
