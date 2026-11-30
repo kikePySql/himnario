@@ -124,7 +124,7 @@ const esDuo = (h) => Boolean(h.duo);
 const enDivision = (h, k) =>
   !k || h.categoria === k || h.categoria === "ambas";
 const nombreCat = (h) => estado.categorias[h.categoria]?.nombre || "";
-// Sin números: la iglesia pidió ordenar por orden alfabético. Se ignoran
+// Sin números: la iglesia pidió el orden alfabético. Se ignoran
 // los signos iniciales (¡, ¿, «) y las tildes.
 const claveAlfa = (t) => normal(t).replace(/^[^a-z0-9ñ]+/, "");
 const alfabetico = (a, b) =>

@@ -1,8 +1,8 @@
 // Pestañas Coros y Dúos (30-nov-2026).
-// Usa las ayudas de app.js (el, icono, estado, reproductor…). Se carga
-// antes que app.js, pero solo define funciones: las ayudas ya existen
-// cuando se llaman. Aquí hay más interacción que en el resto de la app porque
-// el coro ensaya con estas pantallas.
+// Usa las ayudas de app.js (el, icono, estado, reproductor…). Se
+// carga antes que app.js, pero solo define funciones: las ayudas ya
+// existen cuando se llaman. Tiene más interacción que el resto de la
+// app porque el coro ensaya con estas pantallas.
 
 // ---------- cuerdas del coro ----------
 const CUERDAS = [
@@ -135,8 +135,9 @@ function pintarCoros() {
       el("h1", { text: "Coros" }),
       el("p", {
         text:
-          "Cantos a tres o más voces, en tonos distintos o con letras " +
-          "distintas al mismo tiempo. Elige tu voz y ensaya tu parte " +
+          "Cantos a tres o más voces, en tonos o con letras " +
+          "distintas al mismo tiempo. " +
+          "Elige tu voz y ensaya tu parte " +
           "sola, al frente o con todo el coro.",
       }),
     ),
@@ -171,7 +172,7 @@ function pintarCoros() {
 // Cada voz es un <audio> propio. Suenan juntas y se mantienen al mismo
 // tiempo corrigiendo la que se adelante o se atrase. El volumen va por
 // Web Audio (en el iPhone, audio.volume no hace nada). La velocidad
-// lenta conserva el tono (preservesPitch), para no desafinar al ensayar.
+// lenta conserva el tono (preservesPitch): no desafina al ensayar.
 function mezclador(h) {
   const pistas = CUERDAS.map((c) => ({
     ...c,
@@ -484,8 +485,10 @@ function mezclador(h) {
     class: "nota",
     hidden: "",
     text:
-      "Estas voces se grabaron por separado y no van al mismo tiempo: " +
-      "se escuchan de a una. Cuando el coro las grabe juntas, se podrán " +
+      "Estas voces se grabaron por separado y no van al mismo " +
+      "tiempo: " +
+      "se escuchan de a una. Cuando el coro las grabe juntas, " +
+      "se podrán " +
       "mezclar.",
   });
 
@@ -514,7 +517,8 @@ function mezclador(h) {
       ? "Repetir un pedazo: marcar inicio"
       : tramo.fin === Infinity
         ? `Inicio en ${minSeg(tramo.ini)} · marcar final`
-        : `Repitiendo ${minSeg(tramo.ini)}–${minSeg(tramo.fin)} · quitar`;
+        : `Repitiendo ${minSeg(tramo.ini)}–${minSeg(tramo.fin)}` +
+          " · quitar";
     botonTramo.setAttribute("aria-pressed", String(Boolean(tramo)));
     marcaTramo.hidden = !tramo || !maestro().duration;
     if (tramo && maestro().duration) {
@@ -569,7 +573,9 @@ function pintarCoro(id) {
               el("h2", { text: "Coro completo" }),
               el("p", {
                 class: "nota",
-                text: "Todas las voces juntas, como suena el día del culto.",
+                text:
+                  "Todas las voces juntas, como suena el día " +
+                  "del culto.",
               }),
               reproductor(h.armonia.archivo, null),
             )
@@ -643,7 +649,9 @@ function pintarCoro(id) {
       h.borrador
         ? el("p", {
             class: "borrador",
-            text: "Letra en revisión: se tomó del audio y puede tener algún error.",
+            text:
+              "Letra en revisión: se tomó del audio " +
+              "y puede tener algún error.",
           })
         : null,
       el("div", { class: "seccion" }, el("span", { text: "Letra" })),
@@ -792,7 +800,8 @@ function pintarDuos() {
       el("p", {
         text:
           "Cantos en eco: los varones cantan una frase y las mujeres " +
-          "la responden. Elige con quién cantas y la app te marca tu parte.",
+          "la responden. Elige con quién cantas y la app te " +
+          "marca tu parte.",
       }),
     ),
     el(
@@ -873,7 +882,8 @@ function pintarDuo(id) {
       ? "Este dúo todavía no tiene marcado quién canta cada frase: " +
         "por ahora se muestra todo como «Todos»."
       : mia
-        ? `Te tocan ${mias} frases solas; las de «Todos» las cantan juntos.`
+        ? `Te tocan ${mias} frases solas; ` +
+          "las de «Todos» las cantan juntos."
         : "Elige arriba con quién cantas para resaltar tu parte.";
     bOcultar.textContent = ocultar
       ? "Mostrar mi parte"
@@ -906,7 +916,9 @@ function pintarDuo(id) {
       h.borrador
         ? el("p", {
             class: "borrador",
-            text: "Letra en revisión: se tomó del audio y puede tener algún error.",
+            text:
+              "Letra en revisión: se tomó del audio " +
+              "y puede tener algún error.",
           })
         : null,
       letra,
