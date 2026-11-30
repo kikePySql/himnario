@@ -83,6 +83,19 @@
   --acento-suave: var(--azul-suave);
   --acento-texto: var(--azul-texto);
 }
+/* «Semis»: alabanza y adoración a la vez; mezcla los dos colores */
+.c-ambas {
+  --acento: var(--azul);
+  --acento-suave: var(--azul-suave);
+  --acento-texto: var(--azul-texto);
+}
+.c-ambas .num,
+.himno.c-ambas::before {
+  background: linear-gradient(135deg, var(--dorado-suave) 50%, var(--azul-suave) 50%);
+}
+.himno.c-ambas::before {
+  background: linear-gradient(90deg, var(--dorado), var(--azul));
+}
 .c-amarillo {
   --acento: var(--amarillo);
   --acento-suave: var(--amarillo-suave);
@@ -904,4 +917,59 @@ body.con-mini main {
 .controles .ctrl:nth-child(2) svg,
 .controles .ctrl:nth-child(4) svg {
   fill: currentColor;
+}
+
+/* Índice alfabético: una letra cada vez que cambia la inicial */
+.letra-sep {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--texto-suave);
+  padding: 14px 4px 4px;
+  border-bottom: 1px solid var(--linea);
+}
+.explica {
+  margin: -4px 2px 8px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+.aviso-duo {
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--acento-suave);
+  color: var(--acento-texto);
+}
+/* «Mi voz»: una ficha por cuerda */
+.chips-voz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chip-voz {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.chip-voz small {
+  font-size: 10px;
+  color: var(--texto-suave);
+}
+.chip-voz[aria-pressed="true"] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--fondo);
+}
+.chip-voz:disabled {
+  opacity: 0.55;
+  cursor: default;
 }

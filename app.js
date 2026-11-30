@@ -115,8 +115,22 @@ const archivosDe = (h) =>
     h.audio2?.archivo,
     ...(h.voces || []).map((v) => v.archivo),
   ].filter(Boolean);
+// Coro: tres o más voces con tonos o letras distintas (soprano,
+// contralto, tenor y bajo). Dúo: canto en eco, los varones cantan una
+// frase y las mujeres la responden (como Padre Dios).
 const esCoral = (h) => Boolean(h.coral || h.voces);
-const esDuo = (h) => Boolean(h.duo); // cantado por hombre y mujer
+const esDuo = (h) => Boolean(h.duo);
+// Los cantos «ambas» (semis) cuentan como alabanza y como adoración.
+const enDivision = (h, k) =>
+  !k || h.categoria === k || h.categoria === "ambas";
+const nombreCat = (h) => estado.categorias[h.categoria]?.nombre || "";
+// Sin números: la iglesia pidió ordenar por orden alfabético. Se ignoran
+// los signos iniciales (¡, ¿, «) y las tildes.
+const claveAlfa = (t) =>
+  normal(t).replace(/^[^a-z0-9ñ]+/, "");
+const alfabetico = (a, b) =>
+  claveAlfa(a.titulo).localeCompare(claveAlfa(b.titulo), "es");
+const inicial = (h) => claveAlfa(h.titulo).charAt(0).toUpperCase() || "#";
 async function descargarAudios(ids) {
   const rutas = ids.flatMap((id) => {
     const h = estado.porId.get(id);
@@ -144,7 +158,6 @@ async function descargarAudios(ids) {
 
 // ---------- pantalla de inicio ----------
 function filaHimno(h) {
-  const num = h.numero ?? null;
   return el(
     "li",
     {},
@@ -157,7 +170,7 @@ function filaHimno(h) {
       el(
         "span",
         { class: "num", "aria-hidden": "true" },
-        num !== null ? String(num) : icono(ICONO.nota),
+        icono(ICONO.nota),
       ),
       el(
         "span",
@@ -165,9 +178,7 @@ function filaHimno(h) {
         el("div", { class: "fila-titulo", text: h.titulo }),
         el("div", {
           class: "fila-sub",
-          text:
-            (num !== null ? `Himno ${num} · ` : "Coro · ") +
-            estado.categorias[h.categoria].nombre,
+          text: nombreCat(h),
         }),
       ),
       // Marca visible: si el canto se puede escuchar o solo trae letra.
@@ -201,7 +212,6 @@ function pasaFiltro(h, f) {
 
 function coincide(h, q) {
   if (!q) return true;
-  if (/^\d+$/.test(q)) return String(h.numero ?? "").startsWith(q);
   const texto = normal(
     h.titulo + " " + Object.values(h.partes).flat().join(" "),
   );
@@ -236,19 +246,26 @@ function pintarInicio() {
     el("span", { class: "cuenta" }),
   );
 
+  // Un separador con la letra cada vez que cambia la inicial, como en
+  // un índice alfabético.
+  function conLetras(cantos) {
+    let antes = "";
+    return cantos.flatMap((h) => {
+      const l = inicial(h);
+      const filas = l !== antes
+        ? [el("li", { class: "letra-sep", text: l }), filaHimno(h)]
+        : [filaHimno(h)];
+      antes = l;
+      return filas;
+    });
+  }
   function refrescar() {
     const q = estado.busqueda.trim();
     const visibles = estado.himnos
-      .filter(
-        (h) => !estado.division || h.categoria === estado.division,
-      )
+      .filter((h) => enDivision(h, estado.division))
       .filter((h) => pasaFiltro(h, estado.filtro))
       .filter((h) => coincide(h, q))
-      .sort(
-        (a, b) =>
-          (a.numero ?? 9999) - (b.numero ?? 9999) ||
-          a.titulo.localeCompare(b.titulo, "es"),
-      );
+      .sort(alfabetico);
     hoyBloque.hidden = Boolean(q || estado.filtro || estado.division);
     tituloTodos.lastChild.textContent = String(visibles.length);
     listaHoy.replaceChildren(
@@ -259,7 +276,7 @@ function pintarInicio() {
     );
     listaTodos.replaceChildren(
       ...(visibles.length
-        ? visibles.map(filaHimno)
+        ? conLetras(visibles)
         : [
             el("li", {
               class: "vacio",
@@ -271,7 +288,7 @@ function pintarInicio() {
 
   const entrada = el("input", {
     type: "search",
-    placeholder: "Buscar por número o por una frase",
+    placeholder: "Buscar por título o por una frase",
     "aria-label": "Buscar canto",
     value: estado.busqueda,
     oninput: (e) => {
@@ -310,11 +327,11 @@ function pintarInicio() {
     "div",
     { class: "division", role: "group", "aria-label": "División" },
     [["", { nombre: "Todos", color: "" }]]
-      .concat(Object.entries(estado.categorias))
+      .concat(
+        Object.entries(estado.categorias).filter(([k]) => k !== "ambas"),
+      )
       .map(([k, c]) => {
-        const n = k
-          ? estado.himnos.filter((h) => h.categoria === k).length
-          : estado.himnos.length;
+        const n = estado.himnos.filter((h) => enDivision(h, k)).length;
         return el(
           "button",
           {
@@ -365,7 +382,7 @@ function pintarInicio() {
   refrescar();
 }
 
-// ---------- pestañas: Himnario | Dúo y coral | Escuchar ----------
+// ---------- pestañas: Himnario | Dúo y coros | Escuchar ----------
 function pestanas(activa) {
   const boton = (clave, texto, hash) =>
     el("button", {
@@ -379,7 +396,7 @@ function pestanas(activa) {
     "nav",
     { class: "pestanas", role: "tablist", "aria-label": "Secciones" },
     boton("himnario", "Himnario", ""),
-    boton("coral", "Dúo y coral", "#/coral"),
+    boton("coral", "Dúo y coros", "#/coral"),
     boton("escuchar", "Escuchar", "#/escuchar"),
   );
 }
@@ -423,7 +440,8 @@ function botonCorazon(h, alCambiar) {
 
 // ---------- reproductor de lista (sigue al cambiar de vista) ---
 const audioPrincipal = (h) => h.audio?.archivo || null;
-const conAudio = () => estado.himnos.filter(audioPrincipal);
+const conAudio = () =>
+  estado.himnos.filter(audioPrincipal).sort(alfabetico);
 const FUENTES = {
   todos: { nombre: "Todos los audios", lista: conAudio },
   favoritos: {
@@ -432,14 +450,14 @@ const FUENTES = {
   },
   alabanza: {
     nombre: "Alabanza",
-    lista: () => conAudio().filter((h) => h.categoria === "alabanza"),
+    lista: () => conAudio().filter((h) => enDivision(h, "alabanza")),
   },
   adoracion: {
     nombre: "Adoración",
-    lista: () => conAudio().filter((h) => h.categoria === "adoracion"),
+    lista: () => conAudio().filter((h) => enDivision(h, "adoracion")),
   },
   coral: {
-    nombre: "Dúo y coral",
+    nombre: "Dúo y coros",
     lista: () => conAudio().filter((h) => esCoral(h) || esDuo(h)),
   },
 };
@@ -799,14 +817,14 @@ function pintarEscuchar(soloRefrescar = false) {
   if (soloRefrescar) window.scrollTo(0, y);
 }
 
-// ---------- pestaña Dúo y coral ----------
-// Dos apartados: los cantos de dúo (hombre y mujer) y los de la coral,
-// con cada voz por separado para que cada cuerda ensaye su parte.
+// ---------- pestaña Dúo y coros ----------
+// Dos apartados, en orden alfabético: los dúos (cantos en eco) y los
+// coros (tres o más voces), con cada voz por separado para ensayar.
 function pintarCoral() {
   modoHimno(false);
-  const deCoral = estado.himnos.filter((h) => esCoral(h) && !esDuo(h));
-  const deDuo = estado.himnos.filter(esDuo);
-  const apartado = (titulo, cantos, vacio) => [
+  const deCoral = estado.himnos.filter(esCoral).sort(alfabetico);
+  const deDuo = estado.himnos.filter(esDuo).sort(alfabetico);
+  const apartado = (titulo, explica, cantos, vacio) => [
     el(
       "div",
       { class: "seccion" },
@@ -819,6 +837,7 @@ function pintarCoral() {
           })
         : null,
     ),
+    el("p", { class: "explica", text: explica }),
     el(
       "ul",
       { class: "lista" },
@@ -827,13 +846,17 @@ function pintarCoral() {
         : el("li", { class: "vacio", text: vacio }),
     ),
   ];
+  // En los coros, la fila dice qué voces ya están grabadas.
   const fila = (h) => {
     const li = filaHimno(h);
-    const voces = (h.voces || []).map((v) => v.voz);
-    const tiene = [h.audio && "Coral completa", ...voces];
-    li.querySelector(".fila-sub").textContent = tiene
-      .filter(Boolean)
-      .join(" · ");
+    if (esCoral(h)) {
+      const hay = [...pistasCoro(h)]
+        .filter(([c, a]) => a && c !== "Melodía")
+        .map(([c]) => c);
+      li.querySelector(".fila-sub").textContent = hay.length
+        ? hay.join(" · ")
+        : "Voces por grabar";
+    }
     return li;
   };
   vista.replaceChildren(
@@ -841,20 +864,28 @@ function pintarCoral() {
     el(
       "div",
       { class: "coral-intro" },
-      el("h1", { text: "Dúo y coral" }),
+      el("h1", { text: "Dúo y coros" }),
       el("p", {
         text:
-          "Cantos especiales. Los de la coral traen, cuando los " +
-          "hay, cada voz por separado (soprano, contralto, tenor, " +
-          "bajo) para que cada uno ensaye su parte.",
+          "Cantos en los que las voces se dividen. Cada coro trae " +
+          "su armonía completa y, cuando ya están grabadas, la voz " +
+          "de soprano, contralto, tenor y bajo por separado.",
       }),
     ),
     ...apartado(
-      "Dúo",
+      "Dúos",
+      "Cantos en eco: los varones cantan una frase y las mujeres " +
+        "la responden.",
       deDuo,
-      "Pronto: aquí van los cantos para dúo (hombre y mujer).",
+      "Todavía no hay dúos.",
     ),
-    ...apartado("Coral", deCoral, "Todavía no hay cantos de la coral."),
+    ...apartado(
+      "Coros",
+      "Tres o más voces cantando en tonos distintos o con letras " +
+        "distintas al mismo tiempo.",
+      deCoral,
+      "Todavía no hay coros.",
+    ),
   );
 }
 
@@ -961,18 +992,81 @@ function bloqueAudio(h) {
   );
 }
 
-// Voces de la coral: un reproductor por cuerda para ensayar cada parte.
-function bloqueVoces(h) {
-  if (!h.voces?.length) return null;
+// Cantos de coro: como en un ensayo, cada quien elige su cuerda («Mi
+// voz») y escucha su parte sola, o la armonía completa con todas las
+// voces juntas. La voz elegida se recuerda para los demás cantos.
+const CUERDAS = ["Armonía", "Soprano", "Contralto", "Tenor", "Bajo"];
+function pistasCoro(h) {
+  const pistas = new Map(CUERDAS.map((c) => [c, null]));
+  if (h.audio) pistas.set("Armonía", h.audio);
+  for (const v of h.voces || []) pistas.set(v.voz, v);
+  if (h.audio2) pistas.set("Melodía", h.audio2);
+  return pistas;
+}
+function bloqueCoro(h) {
+  const pistas = pistasCoro(h);
+  const hay = [...pistas].filter(([, a]) => a).map(([c]) => c);
+  const guardada = leer("himnario-voz");
+  let elegida = hay.includes(guardada) ? guardada : hay[0];
+  const zona = el("div", { class: "voz-pista" });
+  const chips = el("div", {
+    class: "chips-voz",
+    role: "group",
+    "aria-label": "Mi voz",
+  });
+  function mostrar() {
+    detenerAudio();
+    chips.querySelectorAll("button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.voz === elegida)),
+    );
+    const a = pistas.get(elegida);
+    // replaceChildren no ignora null (lo escribiría como texto).
+    const hijos = [
+      a
+        ? reproductor(a.archivo, elegida === "Armonía"
+            ? "Armonía completa (todas las voces)"
+            : elegida === "Melodía"
+              ? "Melodía (grabación de la iglesia)"
+              : "Voz de " + elegida.toLowerCase())
+        : el("p", { class: "nota", text: "Todavía no hay grabaciones." }),
+      a?.cubre && a.cubre !== "Completo."
+        ? el("p", { class: "nota", text: "Audio: " + a.cubre })
+        : null,
+    ];
+    zona.replaceChildren(...hijos.filter(Boolean));
+  }
+  for (const [c, a] of pistas) {
+    chips.append(
+      el(
+        "button",
+        {
+          class: "chip-voz",
+          "data-voz": c,
+          disabled: a ? null : "",
+          title: a ? c : c + ": por grabar",
+          onclick: () => {
+            elegida = c;
+            guardar("himnario-voz", c);
+            mostrar();
+          },
+        },
+        el("span", { text: c }),
+        a ? null : el("small", { text: "por grabar" }),
+      ),
+    );
+  }
+  mostrar();
   return el(
     "section",
-    { class: "voces", "aria-label": "Voces de la coral" },
-    el("h2", { text: "Voces de la coral" }),
+    { class: "voces", "aria-label": "Voces del coro" },
+    el("h2", { text: "Mi voz" }),
     el("p", {
       class: "nota",
-      text: "Escucha tu cuerda sola para aprenderte la parte.",
+      text: "Elige tu cuerda para escuchar tu parte sola, o la armonía " +
+        "completa con todas las voces juntas.",
     }),
-    h.voces.map((v) => reproductor(v.archivo, v.voz)),
+    chips,
+    zona,
   );
 }
 
@@ -1041,11 +1135,7 @@ function pintarHimno(id) {
     return;
   }
   modoHimno(true);
-  const lista = [...estado.himnos].sort(
-    (a, b) =>
-      (a.numero ?? 9999) - (b.numero ?? 9999) ||
-      a.titulo.localeCompare(b.titulo, "es"),
-  );
+  const lista = [...estado.himnos].sort(alfabetico);
   const i = lista.indexOf(h);
   const ant = lista[i - 1],
     sig = lista[i + 1];
@@ -1058,14 +1148,14 @@ function pintarHimno(id) {
         { class: "cabeza" },
         el("span", {
           class: "himno-num",
-          text: h.numero !== null ? String(h.numero) : "♪",
+          text: inicial(h),
         }),
         el(
           "span",
           { class: "cabeza-der" },
           el("span", {
             class: "etiqueta",
-            text: estado.categorias[h.categoria].nombre,
+            text: nombreCat(h),
           }),
           botonCorazon(h),
         ),
@@ -1080,8 +1170,15 @@ function pintarHimno(id) {
           )
         : null,
       h.nota ? el("p", { class: "nota", text: h.nota }) : null,
-      bloqueAudio(h),
-      bloqueVoces(h),
+      esDuo(h)
+        ? el("p", {
+            class: "aviso-duo",
+            text:
+              "Dúo: los varones cantan cada frase y las mujeres " +
+              "la responden como un eco.",
+          })
+        : null,
+      esCoral(h) ? bloqueCoro(h) : bloqueAudio(h),
       tieneAudio(h)
         ? null
         : el("p", {
